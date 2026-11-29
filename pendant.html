@@ -60,9 +60,36 @@
       margin-bottom: 16px;
     }
 
-    .page-header-text {
+    .page-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
       min-width: 0;
       flex: 1;
+    }
+
+    .back-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #ffffff;
+      background-color: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      text-decoration: none;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.22);
+      transition: 0.15s;
+      flex-shrink: 0;
+    }
+
+    .back-link-btn:hover {
+      background-color: var(--panel-darker);
+      border-color: var(--highlight);
+      color: var(--highlight);
     }
 
     h1 {
@@ -189,12 +216,8 @@
     }
 
     @keyframes shimmerSweep {
-      0% {
-        transform: translateX(-100%);
-      }
-      100% {
-        transform: translateX(100%);
-      }
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
     }
 
     .search-wrapper {
@@ -263,7 +286,7 @@
       border: 1px solid rgba(255, 255, 255, 0.35);
       border-radius: 8px;
       box-shadow: 0 10px 24px rgba(15, 23, 42, 0.45);
-      z-index: 30;
+      z-index: 40;
       max-height: 260px;
       overflow-y: auto;
       display: none;
@@ -310,30 +333,90 @@
       font-size: 0.88rem;
     }
 
+    /* =========================================================
+       ปุ่ม "เลือกจี้" และ Pop-up ลอยใกล้ปุ่ม (แสดงสูงสุด 3 รายการ + ปุ่มลูกศร)
+       ========================================================= */
+    .picker-wrapper {
+      position: relative;
+    }
+
     .select-row {
       display: flex;
       gap: 10px;
       align-items: center;
     }
 
-    select {
+    .pendant-picker-btn {
       flex: 1;
       min-width: 0;
-      padding: 10px 12px;
-      font-size: 0.94rem;
+      min-height: 46px;
+      padding: 8px 14px;
+      font-size: 0.98rem;
       font-weight: 700;
       border: 1px solid rgba(255, 255, 255, 0.35);
-      border-radius: 8px;
+      border-radius: 10px;
       background-color: #f1f5f9;
       color: var(--text-dark);
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
+      transition: 0.15s;
+    }
+
+    .pendant-picker-btn:hover {
+      background-color: #ffffff;
+      border-color: var(--highlight);
+    }
+
+    .pendant-picker-btn.is-active {
+      border-color: var(--highlight);
+      box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.35);
+    }
+
+    .picker-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .picker-btn-thumb {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      object-fit: contain;
+      background-color: var(--panel-darker);
+      padding: 2px;
+      flex-shrink: 0;
+    }
+
+    .picker-btn-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .picker-btn-caret {
+      font-size: 0.82rem;
+      color: var(--panel-darker);
+      flex-shrink: 0;
+      transition: transform 0.18s ease;
+    }
+
+    .pendant-picker-btn.is-active .picker-btn-caret {
+      transform: rotate(180deg);
     }
 
     .clear-btn {
-      width: 42px;
-      height: 42px;
+      width: 46px;
+      height: 46px;
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
       background-color: var(--panel-darker);
       color: #fca5a5;
       font-size: 1rem;
@@ -357,6 +440,197 @@
       background-color: var(--panel-dark);
     }
 
+    /* กล่อง Pop-up ลิสต์เลือกจี้ */
+    .pendant-popup {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      right: 0;
+      z-index: 60;
+      background-color: var(--panel-darker);
+      border: 2px solid var(--highlight);
+      border-radius: 14px;
+      padding: 10px;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.65);
+      display: none;
+    }
+
+    .pendant-popup.show {
+      display: block;
+    }
+
+    .popup-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 6px 8px 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--highlight);
+    }
+
+    .popup-close-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid var(--border);
+      color: #ffffff;
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .popup-close-btn:hover {
+      background: #991b1b;
+      border-color: #fca5a5;
+    }
+
+    .popup-body {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    /* แสดงสูงสุด 3 รายการ (72px * 3 + ช่องว่าง 6px * 2 = 228px) */
+    .popup-list {
+      flex: 1;
+      min-width: 0;
+      height: 228px;
+      max-height: 228px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      scroll-behavior: smooth;
+      padding-right: 2px;
+    }
+
+    .popup-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .popup-list::-webkit-scrollbar-thumb {
+      background-color: rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
+    }
+
+    .popup-item {
+      height: 72px;
+      min-height: 72px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background-color: var(--panel-dark);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: 0.14s;
+      text-align: left;
+    }
+
+    .popup-item:hover {
+      background-color: var(--card-header);
+      border-color: var(--highlight);
+    }
+
+    .popup-item.is-selected {
+      background-color: rgba(253, 224, 71, 0.18);
+      border: 2px solid var(--highlight);
+    }
+
+    .popup-item-img-box {
+      width: 54px;
+      height: 54px;
+      border-radius: 10px;
+      background-color: var(--panel-darker);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      padding: 3px;
+    }
+
+    .popup-item-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .popup-item-no-img {
+      font-size: 0.65rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .popup-item-info {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .popup-item-name {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .popup-item.is-selected .popup-item-name {
+      color: var(--highlight);
+    }
+
+    /* ปุ่มลูกศรเลื่อนขึ้น-ลงด้านขวาของ Pop-up */
+    .popup-scroll-controls {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      width: 44px;
+      flex-shrink: 0;
+    }
+
+    .popup-arrow-btn {
+      flex: 1;
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background-color: var(--panel-dark);
+      color: var(--highlight);
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.14s;
+      user-select: none;
+    }
+
+    .popup-arrow-btn:hover {
+      background-color: var(--card-header);
+      border-color: var(--highlight);
+      color: #ffffff;
+    }
+
+    .popup-arrow-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* ส่วนแสดงรายละเอียดจี้ที่เลือก */
     .pendant-header-bar {
       display: flex;
       flex-wrap: wrap;
@@ -802,6 +1076,15 @@
         margin-bottom: 12px;
       }
 
+      .page-header-left {
+        gap: 8px;
+      }
+
+      .back-link-btn {
+        padding: 6px 10px;
+        font-size: 0.78rem;
+      }
+
       h1 {
         font-size: 1.25rem;
       }
@@ -851,31 +1134,55 @@
         font-size: 0.82rem;
       }
 
-      .suggestion-name {
-        font-size: 0.84rem;
-      }
-
-      .suggestion-sub {
-        font-size: 0.72rem;
-      }
-
-      .suggestion-empty {
-        font-size: 0.8rem;
-      }
-
       .select-row {
         gap: 8px;
       }
 
-      select {
-        padding: 9px 10px;
-        font-size: 0.88rem;
+      .pendant-picker-btn {
+        min-height: 42px;
+        padding: 7px 10px;
+        font-size: 0.9rem;
+      }
+
+      .picker-btn-thumb {
+        width: 26px;
+        height: 26px;
       }
 
       .clear-btn {
-        width: 38px;
-        height: 38px;
+        width: 42px;
+        height: 42px;
         font-size: 0.92rem;
+      }
+
+      .pendant-popup {
+        padding: 8px;
+      }
+
+      /* มือถือแสดง 3 รายการ (66px * 3 + 6px * 2 = 210px) */
+      .popup-list {
+        height: 210px;
+        max-height: 210px;
+      }
+
+      .popup-item {
+        height: 66px;
+        min-height: 66px;
+        padding: 6px 10px;
+        gap: 10px;
+      }
+
+      .popup-item-img-box {
+        width: 48px;
+        height: 48px;
+      }
+
+      .popup-item-name {
+        font-size: 0.9rem;
+      }
+
+      .popup-scroll-controls {
+        width: 40px;
       }
 
       .pendant-header-bar {
@@ -980,7 +1287,11 @@
 
 <div class="container">
   <div class="page-header">
-    <div class="page-header-text">
+    <div class="page-header-left">
+      <a
+        href="https://leonhartna.github.io/getrich-info/"
+        class="back-link-btn"
+      >← Back</a>
       <h1>Pendant</h1>
     </div>
     <button
@@ -1017,17 +1328,44 @@
         <div id="mainSuggestionsBox" class="suggestions-box"></div>
       </div>
 
-      <div class="select-row">
-        <select id="pendantSelect" onchange="handlePendantDropdownChange()"></select>
-        <button
-          id="clearSelectionBtn"
-          class="clear-btn"
-          type="button"
-          title="ล้างค่าการเลือก"
-          aria-label="ล้างค่าการเลือก"
-          onclick="clearSelection()"
-          disabled
-        >✕</button>
+      <!-- ปุ่ม "เลือกจี้" + Pop-up สำหรับส่วนข้อมูลจี้ -->
+      <div class="picker-wrapper" id="pickerWrapper_main">
+        <div class="select-row">
+          <button
+            id="pickerBtn_main"
+            class="pendant-picker-btn"
+            type="button"
+            onclick="togglePendantPopup('main')"
+          >
+            <span class="picker-btn-left">
+              <span class="picker-btn-text">เลือกจี้</span>
+            </span>
+            <span class="picker-btn-caret">▼</span>
+          </button>
+          <button
+            id="clearSelectionBtn"
+            class="clear-btn"
+            type="button"
+            title="ล้างค่าการเลือก"
+            aria-label="ล้างค่าการเลือก"
+            onclick="clearSelection()"
+            disabled
+          >✕</button>
+        </div>
+
+        <div id="pendantPopup_main" class="pendant-popup" role="dialog" aria-label="เลือกจี้เครื่องราง">
+          <div class="popup-header">
+            <span>เลือกจี้เครื่องราง</span>
+            <button type="button" class="popup-close-btn" onclick="closePendantPopup('main')">ปิด ✕</button>
+          </div>
+          <div class="popup-body">
+            <div id="popupList_main" class="popup-list"></div>
+            <div class="popup-scroll-controls">
+              <button type="button" class="popup-arrow-btn" title="เลื่อนขึ้น" aria-label="เลื่อนขึ้น" onclick="scrollPendantPopup('main', -1)">▲</button>
+              <button type="button" class="popup-arrow-btn" title="เลื่อนลง" aria-label="เลื่อนลง" onclick="scrollPendantPopup('main', 1)">▼</button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -1068,17 +1406,43 @@
           <div id="suggestionsBox1" class="suggestions-box"></div>
         </div>
 
-        <div class="select-row">
-          <select id="pendantSelect1" onchange="onCompareSelectChange(1)"></select>
-          <button
-            id="clearBtn1"
-            class="clear-btn"
-            type="button"
-            title="ล้างค่าจี้ชิ้นที่ 1"
-            aria-label="ล้างค่าจี้ชิ้นที่ 1"
-            onclick="clearCompareSlot(1)"
-            disabled
-          >✕</button>
+        <div class="picker-wrapper" id="pickerWrapper_1">
+          <div class="select-row">
+            <button
+              id="pickerBtn_1"
+              class="pendant-picker-btn"
+              type="button"
+              onclick="togglePendantPopup('1')"
+            >
+              <span class="picker-btn-left">
+                <span class="picker-btn-text">เลือกจี้</span>
+              </span>
+              <span class="picker-btn-caret">▼</span>
+            </button>
+            <button
+              id="clearBtn1"
+              class="clear-btn"
+              type="button"
+              title="ล้างค่าจี้ชิ้นที่ 1"
+              aria-label="ล้างค่าจี้ชิ้นที่ 1"
+              onclick="clearCompareSlot(1)"
+              disabled
+            >✕</button>
+          </div>
+
+          <div id="pendantPopup_1" class="pendant-popup" role="dialog" aria-label="เลือกจี้เครื่องรางชิ้นที่ 1">
+            <div class="popup-header">
+              <span>เลือกจี้ชิ้นที่ 1</span>
+              <button type="button" class="popup-close-btn" onclick="closePendantPopup('1')">ปิด ✕</button>
+            </div>
+            <div class="popup-body">
+              <div id="popupList_1" class="popup-list"></div>
+              <div class="popup-scroll-controls">
+                <button type="button" class="popup-arrow-btn" title="เลื่อนขึ้น" aria-label="เลื่อนขึ้น" onclick="scrollPendantPopup('1', -1)">▲</button>
+                <button type="button" class="popup-arrow-btn" title="เลื่อนลง" aria-label="เลื่อนลง" onclick="scrollPendantPopup('1', 1)">▼</button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1108,17 +1472,43 @@
           <div id="suggestionsBox2" class="suggestions-box"></div>
         </div>
 
-        <div class="select-row">
-          <select id="pendantSelect2" onchange="onCompareSelectChange(2)"></select>
-          <button
-            id="clearBtn2"
-            class="clear-btn"
-            type="button"
-            title="ล้างค่าจี้ชิ้นที่ 2"
-            aria-label="ล้างค่าจี้ชิ้นที่ 2"
-            onclick="clearCompareSlot(2)"
-            disabled
-          >✕</button>
+        <div class="picker-wrapper" id="pickerWrapper_2">
+          <div class="select-row">
+            <button
+              id="pickerBtn_2"
+              class="pendant-picker-btn"
+              type="button"
+              onclick="togglePendantPopup('2')"
+            >
+              <span class="picker-btn-left">
+                <span class="picker-btn-text">เลือกจี้</span>
+              </span>
+              <span class="picker-btn-caret">▼</span>
+            </button>
+            <button
+              id="clearBtn2"
+              class="clear-btn"
+              type="button"
+              title="ล้างค่าจี้ชิ้นที่ 2"
+              aria-label="ล้างค่าจี้ชิ้นที่ 2"
+              onclick="clearCompareSlot(2)"
+              disabled
+            >✕</button>
+          </div>
+
+          <div id="pendantPopup_2" class="pendant-popup" role="dialog" aria-label="เลือกจี้เครื่องรางชิ้นที่ 2">
+            <div class="popup-header">
+              <span>เลือกจี้ชิ้นที่ 2</span>
+              <button type="button" class="popup-close-btn" onclick="closePendantPopup('2')">ปิด ✕</button>
+            </div>
+            <div class="popup-body">
+              <div id="popupList_2" class="popup-list"></div>
+              <div class="popup-scroll-controls">
+                <button type="button" class="popup-arrow-btn" title="เลื่อนขึ้น" aria-label="เลื่อนขึ้น" onclick="scrollPendantPopup('2', -1)">▲</button>
+                <button type="button" class="popup-arrow-btn" title="เลื่อนลง" aria-label="เลื่อนลง" onclick="scrollPendantPopup('2', 1)">▼</button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -1139,8 +1529,13 @@
   };
 
   let pendantDatabase = [];
+  let selectedMainId = "";
   let activeVariant = "normal";
   let isCompareOpen = false;
+  const selectedCompareIds = {
+    1: "",
+    2: ""
+  };
   const activeCompareVariants = {
     1: "normal",
     2: "normal"
@@ -1181,6 +1576,8 @@
       section.classList.add("is-hidden");
       btn.classList.remove("is-open");
       btn.textContent = "เปรียบเทียบจี้";
+      closePendantPopup("1");
+      closePendantPopup("2");
     }
   }
 
@@ -1287,12 +1684,52 @@
     return getVariantData(pendant, variantKey).skills;
   }
 
+  /**
+   * เกณฑ์ดึงรูปจากเลขเกรดต่ำสุด (01 = normal -> 02 = dark -> 03 = white)
+   * หากในข้อมูลมีเลขเกรดหรือลำดับ variant ให้เลือกรูปที่มีเลขต่ำสุดก่อนเสมอ
+   */
+  function getLowestGradePendantImage(pendant) {
+    if (!pendant) return "";
+
+    const candidates = [];
+    const gradeOrderMap = { normal: 1, dark: 2, white: 3 };
+
+    if (pendant.variants) {
+      for (const vKey of VARIANT_ORDER) {
+        const vObj = pendant.variants[vKey];
+        const imgUrl = String((vObj && vObj.image) || "").trim();
+        if (!imgUrl) continue;
+
+        let rank = gradeOrderMap[vKey] || 99;
+        // ตรวจสอบหากในชื่อไฟล์หรือ metadata มีเลขนำหน้า 01, 02, 03
+        const rawGrade = String((vObj && (vObj.grade || vObj.code || vObj.fileName)) || imgUrl);
+        const numMatch = rawGrade.match(/(?:^|[^0-9])(0[1-9]|[1-9][0-9])(?:[^0-9]|$)/);
+        if (numMatch) {
+          rank = parseInt(numMatch[1], 10);
+        }
+
+        candidates.push({ rank, imgUrl });
+      }
+    }
+
+    if (candidates.length > 0) {
+      candidates.sort((a, b) => a.rank - b.rank);
+      return candidates[0].imgUrl;
+    }
+
+    return String(pendant.image || "").trim();
+  }
+
   function handleImgError(imgEl) {
     imgEl.outerHTML = `<span class="image-placeholder">ไม่มีรูป</span>`;
   }
 
   function handleHeadImgError(imgEl) {
     imgEl.outerHTML = `<span class="head-thumb-placeholder">ไม่มีรูป</span>`;
+  }
+
+  function handlePopupImgError(imgEl) {
+    imgEl.outerHTML = `<span class="popup-item-no-img">ไม่มีรูป</span>`;
   }
 
   function formatGrowthValue(growth) {
@@ -1331,6 +1768,162 @@
       .replace(/\s+/g, " ")
       .trim()
       .toLowerCase();
+  }
+
+  /* =========================================================
+     ระบบ Pop-up เลือกจี้ (แสดงสูงสุด 3 รายการ + ปุ่มลูกศรขึ้น/ลง)
+     ========================================================= */
+  function updatePickerButtonDisplay(targetKey, pendantId) {
+    const btn = document.getElementById(`pickerBtn_${targetKey}`);
+    if (!btn) return;
+
+    const pendant = pendantDatabase.find(p => p.id === pendantId) || null;
+    if (!pendant) {
+      btn.innerHTML = `
+        <span class="picker-btn-left">
+          <span class="picker-btn-text">เลือกจี้</span>
+        </span>
+        <span class="picker-btn-caret">▼</span>
+      `;
+      return;
+    }
+
+    const thumbUrl = getLowestGradePendantImage(pendant);
+    const thumbHtml = thumbUrl
+      ? `<img class="picker-btn-thumb" src="${escapeHtml(thumbUrl)}" alt="" onerror="this.style.display='none'" />`
+      : "";
+
+    btn.innerHTML = `
+      <span class="picker-btn-left">
+        ${thumbHtml}
+        <span class="picker-btn-text">${escapeHtml(pendant.name)}</span>
+      </span>
+      <span class="picker-btn-caret">▼</span>
+    `;
+  }
+
+  function renderPopupItems(targetKey) {
+    const listEl = document.getElementById(`popupList_${targetKey}`);
+    if (!listEl) return;
+
+    if (pendantDatabase.length === 0) {
+      listEl.innerHTML = `<div class="suggestion-empty">ไม่พบข้อมูลจี้เครื่องราง</div>`;
+      return;
+    }
+
+    const currentSelectedId = targetKey === "main"
+      ? selectedMainId
+      : selectedCompareIds[Number(targetKey)];
+
+    listEl.innerHTML = pendantDatabase
+      .map(item => {
+        const isSelected = item.id === currentSelectedId;
+        const imgUrl = getLowestGradePendantImage(item);
+        const imgHtml = imgUrl
+          ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.name)}" loading="lazy" onerror="handlePopupImgError(this)" />`
+          : `<span class="popup-item-no-img">ไม่มีรูป</span>`;
+
+        return `
+          <button
+            type="button"
+            class="popup-item ${isSelected ? "is-selected" : ""}"
+            data-pendant-id="${escapeHtml(item.id)}"
+            onclick="selectPendantFromPopup('${escapeJsAttr(targetKey)}', '${escapeJsAttr(item.id)}')"
+          >
+            <span class="popup-item-img-box">${imgHtml}</span>
+            <span class="popup-item-info">
+              <span class="popup-item-name">${escapeHtml(item.name)}</span>
+            </span>
+          </button>
+        `;
+      })
+      .join("");
+  }
+
+  function togglePendantPopup(targetKey) {
+    const popup = document.getElementById(`pendantPopup_${targetKey}`);
+    if (!popup) return;
+
+    const willOpen = !popup.classList.contains("show");
+
+    // ปิด pop-up อื่นๆ ก่อนเปิดอันใหม่
+    ["main", "1", "2"].forEach(k => {
+      if (k !== String(targetKey)) closePendantPopup(k);
+    });
+    hideMainSuggestions();
+    hideCompareSuggestions(1);
+    hideCompareSuggestions(2);
+
+    if (willOpen) {
+      renderPopupItems(targetKey);
+      popup.classList.add("show");
+      const btn = document.getElementById(`pickerBtn_${targetKey}`);
+      if (btn) btn.classList.add("is-active");
+
+      // เลื่อนให้รายการที่เลือกอยู่แสดงพอดีในกรอบ 3 ช่อง
+      const listEl = document.getElementById(`popupList_${targetKey}`);
+      const selectedEl = listEl ? listEl.querySelector(".popup-item.is-selected") : null;
+      if (listEl && selectedEl) {
+        listEl.scrollTop = Math.max(0, selectedEl.offsetTop - 8);
+      }
+    } else {
+      closePendantPopup(targetKey);
+    }
+  }
+
+  function closePendantPopup(targetKey) {
+    const popup = document.getElementById(`pendantPopup_${targetKey}`);
+    const btn = document.getElementById(`pickerBtn_${targetKey}`);
+    if (popup) popup.classList.remove("show");
+    if (btn) btn.classList.remove("is-active");
+  }
+
+  function scrollPendantPopup(targetKey, direction) {
+    const listEl = document.getElementById(`popupList_${targetKey}`);
+    if (!listEl) return;
+
+    const firstItem = listEl.querySelector(".popup-item");
+    const stepHeight = firstItem ? (firstItem.offsetHeight + 6) : 78;
+    listEl.scrollBy({
+      top: direction * stepHeight,
+      behavior: "smooth"
+    });
+  }
+
+  function selectPendantFromPopup(targetKey, pendantId) {
+    closePendantPopup(targetKey);
+
+    if (targetKey === "main") {
+      selectedMainId = pendantId;
+      const pendant = pendantDatabase.find(p => p.id === pendantId);
+      if (pendant) {
+        const currentSkills = getVariantSkills(pendant, activeVariant);
+        if (currentSkills.length === 0) {
+          const firstAvailable = VARIANT_ORDER.find(v => getVariantSkills(pendant, v).length > 0);
+          if (firstAvailable) {
+            activeVariant = firstAvailable;
+          }
+        }
+      }
+      updatePickerButtonDisplay("main", selectedMainId);
+      renderSelectedPendant();
+    } else {
+      const slot = Number(targetKey);
+      selectedCompareIds[slot] = pendantId;
+      const pendant = pendantDatabase.find(p => p.id === pendantId);
+      if (pendant) {
+        const currentSkills = getVariantSkills(pendant, activeCompareVariants[slot]);
+        if (currentSkills.length === 0) {
+          const firstAvailable = VARIANT_ORDER.find(v => getVariantSkills(pendant, v).length > 0);
+          if (firstAvailable) {
+            activeCompareVariants[slot] = firstAvailable;
+          }
+        }
+      }
+      updatePickerButtonDisplay(String(slot), selectedCompareIds[slot]);
+      updateCompareClearButton(slot);
+      renderComparisonTable();
+    }
   }
 
   function hideMainSuggestions() {
@@ -1429,24 +2022,24 @@
   }
 
   function selectPendantFromMainSuggestion(id, name, variantKey) {
-    const select = document.getElementById("pendantSelect");
     const input = document.getElementById("pendantSearchInput");
-    select.value = id;
+    selectedMainId = id;
     input.value = name;
     activeVariant = VARIANT_ORDER.includes(variantKey) ? variantKey : "normal";
     hideMainSuggestions();
+    updatePickerButtonDisplay("main", selectedMainId);
     renderSelectedPendant();
   }
 
   function triggerMainSearch() {
     const input = document.getElementById("pendantSearchInput");
-    const select = document.getElementById("pendantSelect");
     const matches = findMatchingPendants(input.value);
 
     if (matches.length > 0) {
-      select.value = matches[0].pendant.id;
+      selectedMainId = matches[0].pendant.id;
       activeVariant = matches[0].suggestedVariant || "normal";
       hideMainSuggestions();
+      updatePickerButtonDisplay("main", selectedMainId);
       renderSelectedPendant();
     } else {
       renderMainSuggestions();
@@ -1502,25 +2095,25 @@
   }
 
   function selectFromCompareSuggestion(slot, id, name, variantKey) {
-    const select = document.getElementById(`pendantSelect${slot}`);
     const input = document.getElementById(`searchInput${slot}`);
-    select.value = id;
+    selectedCompareIds[slot] = id;
     input.value = name;
     activeCompareVariants[slot] = VARIANT_ORDER.includes(variantKey) ? variantKey : "normal";
     hideCompareSuggestions(slot);
+    updatePickerButtonDisplay(String(slot), selectedCompareIds[slot]);
     updateCompareClearButton(slot);
     renderComparisonTable();
   }
 
   function triggerCompareSearch(slot) {
     const input = document.getElementById(`searchInput${slot}`);
-    const select = document.getElementById(`pendantSelect${slot}`);
     const matches = findMatchingPendants(input.value);
 
     if (matches.length > 0) {
-      select.value = matches[0].pendant.id;
+      selectedCompareIds[slot] = matches[0].pendant.id;
       activeCompareVariants[slot] = matches[0].suggestedVariant || "normal";
       hideCompareSuggestions(slot);
+      updatePickerButtonDisplay(String(slot), selectedCompareIds[slot]);
       updateCompareClearButton(slot);
       renderComparisonTable();
     } else {
@@ -1549,37 +2142,30 @@
         if (slot) hideCompareSuggestions(slot);
       }
     });
+
+    ["main", "1", "2"].forEach(targetKey => {
+      const pickerWrap = document.getElementById(`pickerWrapper_${targetKey}`);
+      if (pickerWrap && !pickerWrap.contains(event.target)) {
+        closePendantPopup(targetKey);
+      }
+    });
   });
 
   function updateClearButtonState() {
-    const select = document.getElementById("pendantSelect");
     const clearBtn = document.getElementById("clearSelectionBtn");
-    clearBtn.disabled = !select.value || pendantDatabase.length === 0;
+    if (!clearBtn) return;
+    clearBtn.disabled = !selectedMainId || pendantDatabase.length === 0;
   }
 
   function clearSelection() {
-    const select = document.getElementById("pendantSelect");
     const input = document.getElementById("pendantSearchInput");
     if (pendantDatabase.length === 0) return;
-    select.value = "";
+    selectedMainId = "";
     input.value = "";
     activeVariant = "normal";
     hideMainSuggestions();
-    renderSelectedPendant();
-  }
-
-  function handlePendantDropdownChange() {
-    const selectedId = document.getElementById("pendantSelect").value;
-    const pendant = pendantDatabase.find(p => p.id === selectedId);
-    if (pendant) {
-      const currentSkills = getVariantSkills(pendant, activeVariant);
-      if (currentSkills.length === 0) {
-        const firstAvailable = VARIANT_ORDER.find(v => getVariantSkills(pendant, v).length > 0);
-        if (firstAvailable) {
-          activeVariant = firstAvailable;
-        }
-      }
-    }
+    closePendantPopup("main");
+    updatePickerButtonDisplay("main", "");
     renderSelectedPendant();
   }
 
@@ -1590,36 +2176,20 @@
   }
 
   function updateCompareClearButton(slot) {
-    const select = document.getElementById(`pendantSelect${slot}`);
     const clearBtn = document.getElementById(`clearBtn${slot}`);
-    if (!select || !clearBtn) return;
-    clearBtn.disabled = !select.value || pendantDatabase.length === 0;
-  }
-
-  function onCompareSelectChange(slot) {
-    const selectedId = document.getElementById(`pendantSelect${slot}`).value;
-    const pendant = pendantDatabase.find(p => p.id === selectedId);
-    if (pendant) {
-      const currentSkills = getVariantSkills(pendant, activeCompareVariants[slot]);
-      if (currentSkills.length === 0) {
-        const firstAvailable = VARIANT_ORDER.find(v => getVariantSkills(pendant, v).length > 0);
-        if (firstAvailable) {
-          activeCompareVariants[slot] = firstAvailable;
-        }
-      }
-    }
-    updateCompareClearButton(slot);
-    renderComparisonTable();
+    if (!clearBtn) return;
+    clearBtn.disabled = !selectedCompareIds[slot] || pendantDatabase.length === 0;
   }
 
   function clearCompareSlot(slot) {
     if (pendantDatabase.length === 0) return;
-    const select = document.getElementById(`pendantSelect${slot}`);
     const input = document.getElementById(`searchInput${slot}`);
-    select.value = "";
+    selectedCompareIds[slot] = "";
     input.value = "";
     activeCompareVariants[slot] = "normal";
     hideCompareSuggestions(slot);
+    closePendantPopup(String(slot));
+    updatePickerButtonDisplay(String(slot), "");
     updateCompareClearButton(slot);
     renderComparisonTable();
   }
@@ -1699,8 +2269,8 @@
 
   function renderComparisonTable() {
     const container = document.getElementById("comparisonTableContainer");
-    const id1 = document.getElementById("pendantSelect1").value;
-    const id2 = document.getElementById("pendantSelect2").value;
+    const id1 = selectedCompareIds[1];
+    const id2 = selectedCompareIds[2];
 
     const pendant1 = pendantDatabase.find(p => p.id === id1) || null;
     const pendant2 = pendantDatabase.find(p => p.id === id2) || null;
@@ -1850,9 +2420,6 @@
   }
 
   async function loadPendantsFromSheet() {
-    const select = document.getElementById("pendantSelect");
-    const select1 = document.getElementById("pendantSelect1");
-    const select2 = document.getElementById("pendantSelect2");
     const loadingArea = document.getElementById("loadingArea");
     const container = document.getElementById("pendantDetails");
 
@@ -1874,31 +2441,13 @@
       }
 
       pendantDatabase = json.data;
+      selectedMainId = "";
+      selectedCompareIds[1] = "";
+      selectedCompareIds[2] = "";
 
-      if (pendantDatabase.length === 0) {
-        const emptyOpt = `<option value="">ไม่พบข้อมูลจี้เครื่องราง</option>`;
-        select.innerHTML = emptyOpt;
-        select1.innerHTML = emptyOpt;
-        select2.innerHTML = emptyOpt;
-        await finishLoadingBarAndShowControls();
-        updateClearButtonState();
-        updateCompareClearButton(1);
-        updateCompareClearButton(2);
-        return;
-      }
-
-      const itemOptions = pendantDatabase
-        .map(item => `<option value="${escapeHtml(item.id)}">${escapeHtml(item.name)}</option>`)
-        .join("");
-
-      select.innerHTML = `<option value="">เลือกจี้เครื่องราง</option>` + itemOptions;
-      select.value = "";
-
-      const compareOptionsHtml = `<option value="">เลือกจี้เครื่องราง</option>` + itemOptions;
-      select1.innerHTML = compareOptionsHtml;
-      select2.innerHTML = compareOptionsHtml;
-      select1.value = "";
-      select2.value = "";
+      updatePickerButtonDisplay("main", "");
+      updatePickerButtonDisplay("1", "");
+      updatePickerButtonDisplay("2", "");
 
       await finishLoadingBarAndShowControls();
       updateClearButtonState();
@@ -1920,7 +2469,7 @@
   }
 
   function renderSelectedPendant() {
-    const selectedId = document.getElementById("pendantSelect").value;
+    const selectedId = selectedMainId;
     const container = document.getElementById("pendantDetails");
 
     updateClearButtonState();
