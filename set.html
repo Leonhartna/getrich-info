@@ -257,17 +257,79 @@
       box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.2);
     }
 
-    .dropdown-select {
+    .picker-wrapper {
+      position: relative;
       flex: 1;
       min-width: 0;
-      padding: 9px 12px;
-      font-size: 0.92rem;
+    }
+
+    .picker-trigger-btn {
+      width: 100%;
+      min-height: 38px;
+      padding: 7px 12px;
+      font-size: 0.9rem;
       font-weight: 700;
       border: 1px solid rgba(255, 255, 255, 0.35);
       border-radius: 8px;
       background-color: #f1f5f9;
       color: var(--text-dark);
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: 0.15s;
+    }
+
+    .picker-trigger-btn:hover:not(:disabled) {
+      background-color: #ffffff;
+      border-color: #fde047;
+    }
+
+    .picker-trigger-btn.is-active {
+      border-color: #fde047;
+      box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.3);
+    }
+
+    .picker-trigger-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .picker-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .picker-btn-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      object-fit: contain;
+      background-color: var(--panel-darker);
+      padding: 2px;
+      flex-shrink: 0;
+    }
+
+    .picker-btn-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .picker-btn-caret {
+      font-size: 0.78rem;
+      color: var(--panel-darker);
+      flex-shrink: 0;
+      transition: transform 0.18s ease;
+    }
+
+    .picker-trigger-btn.is-active .picker-btn-caret {
+      transform: rotate(180deg);
     }
 
     .clear-icon-btn {
@@ -335,8 +397,14 @@
       color: #fff;
     }
 
-    .tier-btn.no-data {
-      opacity: 0.45;
+    .tier-btn:disabled,
+    .tier-btn.is-disabled {
+      background-color: #64748b;
+      border-color: rgba(203, 213, 225, 0.28);
+      color: #cbd5e1;
+      opacity: 0.55;
+      cursor: not-allowed;
+      pointer-events: none;
     }
 
     .costume-picker {
@@ -469,9 +537,10 @@
     }
 
     .pendant-slot-card .search-input,
-    .pendant-slot-card .dropdown-select {
+    .pendant-slot-card .picker-trigger-btn {
       padding: 6px 9px;
       font-size: 0.82rem;
+      min-height: 32px;
     }
 
     .pendant-slot-card .clear-icon-btn {
@@ -523,6 +592,197 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    /* Pop-up ลิสต์เลือกตัวละครและจี้เครื่องราง */
+    .picker-popup {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 320px;
+      width: 100%;
+      max-width: 560px;
+      z-index: 70;
+      background-color: var(--panel-darker);
+      border: 2px solid #fde047;
+      border-radius: 14px;
+      padding: 10px;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.65);
+      display: none;
+    }
+
+    .picker-popup.show {
+      display: block;
+    }
+
+    .popup-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 6px 8px 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #fde047;
+    }
+
+    .popup-close-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid var(--border);
+      color: #ffffff;
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .popup-close-btn:hover {
+      background: #991b1b;
+      border-color: #fca5a5;
+    }
+
+    .popup-body {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    /* แสดงสูงสุด 3 รายการ (72px * 3 + ช่องว่าง 6px * 2 = 228px) */
+    .popup-list {
+      flex: 1;
+      min-width: 0;
+      height: 228px;
+      max-height: 228px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      scroll-behavior: smooth;
+      padding-right: 2px;
+    }
+
+    .popup-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .popup-list::-webkit-scrollbar-thumb {
+      background-color: rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
+    }
+
+    .popup-item {
+      height: 72px;
+      min-height: 72px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background-color: var(--panel-dark);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: 0.14s;
+      text-align: left;
+    }
+
+    .popup-item:hover {
+      background-color: var(--card-header);
+      border-color: #fde047;
+    }
+
+    .popup-item.is-selected {
+      background-color: rgba(253, 224, 71, 0.18);
+      border: 2px solid #fde047;
+    }
+
+    .popup-item-img-box {
+      width: 54px;
+      height: 54px;
+      border-radius: 10px;
+      background-color: var(--panel-darker);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      padding: 3px;
+    }
+
+    .popup-item-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .popup-item-no-img {
+      font-size: 0.65rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .popup-item-info {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .popup-item-name {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .popup-item.is-selected .popup-item-name {
+      color: #fde047;
+    }
+
+    .popup-scroll-controls {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      width: 44px;
+      flex-shrink: 0;
+    }
+
+    .popup-arrow-btn {
+      flex: 1;
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background-color: var(--panel-dark);
+      color: #fde047;
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.14s;
+      user-select: none;
+    }
+
+    .popup-arrow-btn:hover {
+      background-color: var(--card-header);
+      border-color: #fde047;
+      color: #ffffff;
+    }
+
+    .popup-arrow-btn:active {
+      transform: scale(0.96);
     }
 
     /* =========================================================
@@ -764,6 +1024,31 @@
         width: 88px;
         height: 88px;
       }
+      .picker-popup {
+        min-width: 0;
+        width: calc(100vw - 48px);
+        max-width: calc(100vw - 48px);
+      }
+      .popup-list {
+        height: 210px;
+        max-height: 210px;
+      }
+      .popup-item {
+        height: 66px;
+        min-height: 66px;
+        padding: 6px 10px;
+        gap: 10px;
+      }
+      .popup-item-img-box {
+        width: 48px;
+        height: 48px;
+      }
+      .popup-item-name {
+        font-size: 0.88rem;
+      }
+      .popup-scroll-controls {
+        width: 40px;
+      }
       .combined-skill-table th,
       .combined-skill-table td {
         padding: 6px 6px;
@@ -844,7 +1129,33 @@
         </div>
 
         <div class="picker-row">
-          <select id="charSelect" class="dropdown-select" onchange="onCharSelect(this.value)"></select>
+          <div class="picker-wrapper" id="pickerWrapper_char">
+            <button
+              id="pickerBtn_char"
+              type="button"
+              class="picker-trigger-btn"
+              onclick="togglePickerPopup('char')"
+            >
+              <span class="picker-btn-left">
+                <span class="picker-btn-text">-- เลือกตัวละคร --</span>
+              </span>
+              <span class="picker-btn-caret">▼</span>
+            </button>
+
+            <div id="pickerPopup_char" class="picker-popup" role="dialog" aria-label="เลือกตัวละคร">
+              <div class="popup-header">
+                <span>เลือกตัวละคร</span>
+                <button type="button" class="popup-close-btn" onclick="closePickerPopup('char')">ปิด ✕</button>
+              </div>
+              <div class="popup-body">
+                <div id="popupList_char" class="popup-list"></div>
+                <div class="popup-scroll-controls">
+                  <button type="button" class="popup-arrow-btn" title="เลื่อนขึ้น" aria-label="เลื่อนขึ้น" onclick="scrollPickerPopup('char', -1)">▲</button>
+                  <button type="button" class="popup-arrow-btn" title="เลื่อนลง" aria-label="เลื่อนลง" onclick="scrollPickerPopup('char', 1)">▼</button>
+                </div>
+              </div>
+            </div>
+          </div>
           <button
             type="button"
             id="clearCharBtn"
@@ -855,10 +1166,10 @@
           >✕</button>
         </div>
 
-        <div class="char-sub-controls">
+        <div id="charSubControls" class="char-sub-controls is-hidden">
           <div id="charTierGroup" class="tier-group"></div>
 
-          <div class="costume-picker">
+          <div id="costumePicker" class="costume-picker is-hidden">
             <select
               id="costumeSelect"
               class="costume-select"
@@ -942,6 +1253,45 @@
     return rawSkills;
   }
 
+  function hasVariantData(item, vKey) {
+    const vData = getVariantData(item, vKey);
+    return vData.skills.length > 0 || Boolean(vData.image);
+  }
+
+  function getFirstAvailableVariant(item, orderList, fallbackKey) {
+    return orderList.find(k => hasVariantData(item, k)) || fallbackKey;
+  }
+
+  function getLowestGradeImage(item, orderList, fallbackField = "") {
+    if (!item) return "";
+    const candidates = [];
+    const baseOrder = {};
+    orderList.forEach((k, idx) => { baseOrder[k] = idx + 1; });
+
+    if (item.variants) {
+      for (const k of orderList) {
+        const vObj = item.variants[k];
+        const imgUrl = String((vObj && vObj.image) || "").trim();
+        if (!imgUrl) continue;
+
+        let rank = baseOrder[k] || 99;
+        const rawGrade = String((vObj && (vObj.grade || vObj.code || vObj.fileName)) || imgUrl);
+        const numMatch = rawGrade.match(/(?:^|[^0-9])(0[1-9]|[1-9][0-9])(?:[^0-9]|$)/);
+        if (numMatch) {
+          rank = parseInt(numMatch[1], 10);
+        }
+        candidates.push({ rank, imgUrl });
+      }
+    }
+
+    if (candidates.length > 0) {
+      candidates.sort((a, b) => a.rank - b.rank);
+      return candidates[0].imgUrl;
+    }
+
+    return fallbackField ? String(item[fallbackField] || "").trim() : "";
+  }
+
   function fetchJsonp(url, timeoutMs = 15000) {
     return new Promise((resolve, reject) => {
       const cb = "cbSetBuilder_" + Date.now() + "_" + Math.floor(Math.random() * 99999);
@@ -1007,7 +1357,6 @@
       setTimeout(() => {
         document.getElementById("loadingBox").classList.add("is-hidden");
         document.getElementById("partPicker").classList.remove("is-hidden");
-        initSelectOptions();
         renderPickerPart();
         renderSkillsPart();
       }, 180);
@@ -1016,15 +1365,6 @@
       document.getElementById("loadingBox").innerHTML =
         `<div style="color:#fca5a5; font-weight:700;">เกิดข้อผิดพลาดในการโหลดข้อมูล: ${escapeHtml(err.message)}</div>`;
     }
-  }
-
-  function initSelectOptions() {
-    const charSelect = document.getElementById("charSelect");
-    charSelect.innerHTML =
-      `<option value="">-- เลือกตัวละคร --</option>` +
-      charDatabase.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join("");
-
-    renderPendantSlots();
   }
 
   function getVariantData(item, vKey) {
@@ -1060,43 +1400,201 @@
   }
 
   /* =========================================================
+     Pop-up เลือกตัวละครและจี้เครื่องราง
+     ========================================================= */
+  function getAllPopupKeys() {
+    return ["char", "p0", "p1", "p2", "p3"];
+  }
+
+  function updatePickerTriggerLabel(popupKey) {
+    const btn = document.getElementById(`pickerBtn_${popupKey}`);
+    if (!btn) return;
+
+    if (popupKey === "char") {
+      const charObj = charDatabase.find(c => c.id === state.character.id) || null;
+      if (!charObj) {
+        btn.innerHTML = `<span class="picker-btn-left"><span class="picker-btn-text">-- เลือกตัวละคร --</span></span><span class="picker-btn-caret">▼</span>`;
+        return;
+      }
+      const thumbUrl = getLowestGradeImage(charObj, CHAR_TIERS);
+      const thumbHtml = thumbUrl
+        ? `<img class="picker-btn-thumb" src="${escapeHtml(thumbUrl)}" alt="" onerror="this.style.display='none'" />`
+        : "";
+      btn.innerHTML = `<span class="picker-btn-left">${thumbHtml}<span class="picker-btn-text">${escapeHtml(charObj.name)}</span></span><span class="picker-btn-caret">▼</span>`;
+      return;
+    }
+
+    const pIdx = Number(popupKey.replace("p", ""));
+    const slot = state.pendants[pIdx];
+    const pObj = slot ? pendantDatabase.find(p => p.id === slot.id) : null;
+    if (!pObj) {
+      btn.innerHTML = `<span class="picker-btn-left"><span class="picker-btn-text">-- เลือกจี้เครื่องราง --</span></span><span class="picker-btn-caret">▼</span>`;
+      return;
+    }
+    const thumbUrl = getLowestGradeImage(pObj, PENDANT_VARS, "image");
+    const thumbHtml = thumbUrl
+      ? `<img class="picker-btn-thumb" src="${escapeHtml(thumbUrl)}" alt="" onerror="this.style.display='none'" />`
+      : "";
+    btn.innerHTML = `<span class="picker-btn-left">${thumbHtml}<span class="picker-btn-text">${escapeHtml(pObj.name)}</span></span><span class="picker-btn-caret">▼</span>`;
+  }
+
+  function renderPopupListContent(popupKey) {
+    const listEl = document.getElementById(`popupList_${popupKey}`);
+    if (!listEl) return;
+
+    if (popupKey === "char") {
+      if (charDatabase.length === 0) {
+        listEl.innerHTML = `<div class="suggestion-row"><span class="suggestion-desc">ไม่พบข้อมูลตัวละคร</span></div>`;
+        return;
+      }
+      listEl.innerHTML = charDatabase.map(c => {
+        const isSelected = c.id === state.character.id;
+        const imgUrl = getLowestGradeImage(c, CHAR_TIERS);
+        const imgHtml = imgUrl
+          ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(c.name)}" loading="lazy" onerror="this.outerHTML='<span class=\\'popup-item-no-img\\'>ไม่มีรูป</span>'" />`
+          : `<span class="popup-item-no-img">ไม่มีรูป</span>`;
+        return `
+          <button type="button" class="popup-item ${isSelected ? "is-selected" : ""}" onclick="selectFromPopup('char', '${escapeJsAttr(c.id)}')">
+            <span class="popup-item-img-box">${imgHtml}</span>
+            <span class="popup-item-info"><span class="popup-item-name">${escapeHtml(c.name)}</span></span>
+          </button>
+        `;
+      }).join("");
+      return;
+    }
+
+    const pIdx = Number(popupKey.replace("p", ""));
+    const currentId = state.pendants[pIdx] ? state.pendants[pIdx].id : "";
+    if (pendantDatabase.length === 0) {
+      listEl.innerHTML = `<div class="suggestion-row"><span class="suggestion-desc">ไม่พบข้อมูลจี้เครื่องราง</span></div>`;
+      return;
+    }
+    listEl.innerHTML = pendantDatabase.map(p => {
+      const isSelected = p.id === currentId;
+      const imgUrl = getLowestGradeImage(p, PENDANT_VARS, "image");
+      const imgHtml = imgUrl
+        ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.outerHTML='<span class=\\'popup-item-no-img\\'>ไม่มีรูป</span>'" />`
+        : `<span class="popup-item-no-img">ไม่มีรูป</span>`;
+      return `
+        <button type="button" class="popup-item ${isSelected ? "is-selected" : ""}" onclick="selectFromPopup('${popupKey}', '${escapeJsAttr(p.id)}')">
+          <span class="popup-item-img-box">${imgHtml}</span>
+          <span class="popup-item-info"><span class="popup-item-name">${escapeHtml(p.name)}</span></span>
+        </button>
+      `;
+    }).join("");
+  }
+
+  function togglePickerPopup(popupKey) {
+    const popup = document.getElementById(`pickerPopup_${popupKey}`);
+    if (!popup) return;
+    const willOpen = !popup.classList.contains("show");
+
+    getAllPopupKeys().forEach(k => {
+      if (k !== popupKey) closePickerPopup(k);
+    });
+    document.querySelectorAll(".suggestions-popup").forEach(el => el.classList.remove("show"));
+
+    if (willOpen) {
+      renderPopupListContent(popupKey);
+      popup.classList.add("show");
+      const btn = document.getElementById(`pickerBtn_${popupKey}`);
+      if (btn) btn.classList.add("is-active");
+
+      const listEl = document.getElementById(`popupList_${popupKey}`);
+      const selectedEl = listEl ? listEl.querySelector(".popup-item.is-selected") : null;
+      if (listEl && selectedEl) {
+        listEl.scrollTop = Math.max(0, selectedEl.offsetTop - 8);
+      }
+    } else {
+      closePickerPopup(popupKey);
+    }
+  }
+
+  function closePickerPopup(popupKey) {
+    const popup = document.getElementById(`pickerPopup_${popupKey}`);
+    const btn = document.getElementById(`pickerBtn_${popupKey}`);
+    if (popup) popup.classList.remove("show");
+    if (btn) btn.classList.remove("is-active");
+  }
+
+  function scrollPickerPopup(popupKey, direction) {
+    const listEl = document.getElementById(`popupList_${popupKey}`);
+    if (!listEl) return;
+    const firstItem = listEl.querySelector(".popup-item");
+    const stepHeight = firstItem ? (firstItem.offsetHeight + 6) : 78;
+    listEl.scrollBy({
+      top: direction * stepHeight,
+      behavior: "smooth"
+    });
+  }
+
+  function selectFromPopup(popupKey, itemId) {
+    closePickerPopup(popupKey);
+    if (popupKey === "char") {
+      onCharSelect(itemId);
+    } else {
+      const pIdx = Number(popupKey.replace("p", ""));
+      onPendantSelect(pIdx, itemId);
+    }
+  }
+
+  /* =========================================================
      Render พาร์ตบน: ตัวละคร + คอสตูม + จี้ 4 ช่อง
      ========================================================= */
   function renderPickerPart() {
     const charObj = charDatabase.find(c => c.id === state.character.id) || null;
-    const charSelect = document.getElementById("charSelect");
     const clearCharBtn = document.getElementById("clearCharBtn");
     const charThumb = document.getElementById("charThumb");
+    const charSubControls = document.getElementById("charSubControls");
     const tierGroup = document.getElementById("charTierGroup");
+    const costumePicker = document.getElementById("costumePicker");
     const costumeSelect = document.getElementById("costumeSelect");
     const clearCostumeBtn = document.getElementById("clearCostumeBtn");
 
-    charSelect.value = state.character.id || "";
+    updatePickerTriggerLabel("char");
     clearCharBtn.disabled = !state.character.id;
 
+    if (!charObj) {
+      charSubControls.classList.add("is-hidden");
+      costumePicker.classList.add("is-hidden");
+      tierGroup.innerHTML = "";
+      costumeSelect.disabled = true;
+      clearCostumeBtn.disabled = true;
+      costumeSelect.innerHTML = `<option value="">เลือกคอสตูม</option>`;
+      charThumb.innerHTML = `<span class="empty-thumb">ตัวละคร</span>`;
+      renderPendantSlots();
+      return;
+    }
+
+    charSubControls.classList.remove("is-hidden");
+    costumePicker.classList.remove("is-hidden");
+
+    if (!hasVariantData(charObj, state.character.tier)) {
+      state.character.tier = getFirstAvailableVariant(charObj, CHAR_TIERS, "evo");
+      mysticStep = state.character.tier === "mystic" ? (mysticStep || 1) : 0;
+    }
+
     tierGroup.innerHTML = CHAR_TIERS.map(tKey => {
-      const hasData = charObj ? getVariantData(charObj, tKey).skills.length > 0 : false;
-      const isActive = state.character.tier === tKey;
+      const hasData = hasVariantData(charObj, tKey);
+      const isActive = hasData && state.character.tier === tKey;
+      const isDisabled = !hasData;
       return `
         <button
           type="button"
-          class="tier-btn ${isActive ? "active" : ""} ${charObj && !hasData ? "no-data" : ""}"
+          class="tier-btn ${isActive ? "active" : ""} ${isDisabled ? "is-disabled" : ""}"
           data-tier="${tKey}"
+          ${isDisabled ? "disabled aria-disabled=\"true\"" : ""}
           onclick="onCharTierClick('${tKey}')"
         >${escapeHtml(getCharTierLabel(tKey))}</button>
       `;
     }).join("");
 
-    if (!charObj) {
-      charThumb.innerHTML = `<span class="empty-thumb">ตัวละคร</span>`;
-    } else {
-      const vData = getVariantData(charObj, state.character.tier);
-      charThumb.innerHTML = vData.image
-        ? `<img src="${escapeHtml(vData.image)}" alt="${escapeHtml(charObj.name)}" onerror="this.outerHTML='<span class=\\'empty-thumb\\'>ไม่มีรูป</span>'" />`
-        : `<span class="empty-thumb">ไม่มีรูป</span>`;
-    }
+    const vData = getVariantData(charObj, state.character.tier);
+    charThumb.innerHTML = vData.image
+      ? `<img src="${escapeHtml(vData.image)}" alt="${escapeHtml(charObj.name)}" onerror="this.outerHTML='<span class=\\'empty-thumb\\'>ไม่มีรูป</span>'" />`
+      : `<span class="empty-thumb">ไม่มีรูป</span>`;
 
-    const costumes = charObj && Array.isArray(charObj.costumes) ? charObj.costumes : [];
+    const costumes = Array.isArray(charObj.costumes) ? charObj.costumes : [];
     const validCosIdx =
       state.character.costumeIndex !== "" &&
       Number(state.character.costumeIndex) >= 0 &&
@@ -1105,10 +1603,10 @@
         : "";
     state.character.costumeIndex = validCosIdx;
 
-    costumeSelect.disabled = !charObj || costumes.length === 0;
+    costumeSelect.disabled = costumes.length === 0;
     clearCostumeBtn.disabled = validCosIdx === "";
     costumeSelect.innerHTML =
-      `<option value="">${!charObj ? "เลือกคอสตูม" : costumes.length === 0 ? "ไม่มีคอสตูม" : "ไม่เลือกคอสตูม"}</option>` +
+      `<option value="">${costumes.length === 0 ? "ไม่มีคอสตูม" : "ไม่เลือกคอสตูม"}</option>` +
       costumes.map((cos, idx) =>
         `<option value="${idx}" ${validCosIdx === String(idx) ? "selected" : ""}>${escapeHtml(cos.costumeName)}</option>`
       ).join("");
@@ -1118,9 +1616,6 @@
 
   function renderPendantSlots() {
     const grid = document.getElementById("pendantsGrid");
-    const baseOptions =
-      `<option value="">-- เลือกจี้เครื่องราง --</option>` +
-      pendantDatabase.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join("");
 
     grid.innerHTML = state.pendants.map((slot, idx) => {
       const pObj = pendantDatabase.find(p => p.id === slot.id) || null;
@@ -1143,10 +1638,7 @@
         `;
       }).join("");
 
-      const selectedOptHtml = baseOptions.replace(
-        `value="${escapeHtml(slot.id)}"`,
-        `value="${escapeHtml(slot.id)}" selected`
-      );
+      const popupKey = `p${idx}`;
 
       return `
         <div class="pendant-slot-card">
@@ -1173,9 +1665,33 @@
             </div>
 
             <div class="picker-row">
-              <select class="dropdown-select" onchange="onPendantSelect(${idx}, this.value)">
-                ${selectedOptHtml}
-              </select>
+              <div class="picker-wrapper" id="pickerWrapper_${popupKey}">
+                <button
+                  id="pickerBtn_${popupKey}"
+                  type="button"
+                  class="picker-trigger-btn"
+                  onclick="togglePickerPopup('${popupKey}')"
+                >
+                  <span class="picker-btn-left">
+                    <span class="picker-btn-text">-- เลือกจี้เครื่องราง --</span>
+                  </span>
+                  <span class="picker-btn-caret">▼</span>
+                </button>
+
+                <div id="pickerPopup_${popupKey}" class="picker-popup" role="dialog" aria-label="เลือกจี้ที่ ${idx + 1}">
+                  <div class="popup-header">
+                    <span>เลือกจี้ที่ ${idx + 1}</span>
+                    <button type="button" class="popup-close-btn" onclick="closePickerPopup('${popupKey}')">ปิด ✕</button>
+                  </div>
+                  <div class="popup-body">
+                    <div id="popupList_${popupKey}" class="popup-list"></div>
+                    <div class="popup-scroll-controls">
+                      <button type="button" class="popup-arrow-btn" title="เลื่อนขึ้น" aria-label="เลื่อนขึ้น" onclick="scrollPickerPopup('${popupKey}', -1)">▲</button>
+                      <button type="button" class="popup-arrow-btn" title="เลื่อนลง" aria-label="เลื่อนลง" onclick="scrollPickerPopup('${popupKey}', 1)">▼</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
               <button
                 type="button"
                 class="clear-icon-btn"
@@ -1188,6 +1704,10 @@
         </div>
       `;
     }).join("");
+
+    state.pendants.forEach((_, idx) => {
+      updatePickerTriggerLabel(`p${idx}`);
+    });
   }
 
   /* =========================================================
@@ -1200,9 +1720,8 @@
     const charObj = charDatabase.find(c => c.id === charId);
     if (charObj) {
       document.getElementById("charSearchInput").value = charObj.name;
-      if (getVariantData(charObj, state.character.tier).skills.length === 0) {
-        const firstValid = CHAR_TIERS.find(t => getVariantData(charObj, t).skills.length > 0);
-        if (firstValid) state.character.tier = firstValid;
+      if (!hasVariantData(charObj, state.character.tier)) {
+        state.character.tier = getFirstAvailableVariant(charObj, CHAR_TIERS, "evo");
       }
     } else {
       document.getElementById("charSearchInput").value = "";
@@ -1216,6 +1735,11 @@
 
   function onCharTierClick(tKey) {
     if (!CHAR_TIERS.includes(tKey)) return;
+
+    const charObj = charDatabase.find(c => c.id === state.character.id) || null;
+    if (charObj && !hasVariantData(charObj, tKey)) {
+      return;
+    }
 
     if (tKey === "mystic") {
       if (state.character.tier !== "mystic" || mysticStep === 0) {
@@ -1245,6 +1769,7 @@
     state.character = { id: "", tier: "evo", costumeIndex: "" };
     mysticStep = 0;
     document.getElementById("charSearchInput").value = "";
+    closePickerPopup("char");
     renderPickerPart();
     renderSkillsPart();
   }
@@ -1268,6 +1793,7 @@
 
   function clearPendant(pIdx) {
     state.pendants[pIdx] = { id: "", variant: "normal" };
+    closePickerPopup(`p${pIdx}`);
     renderPickerPart();
     renderSkillsPart();
   }
@@ -1282,6 +1808,7 @@
       { id: "", variant: "normal" }
     ];
     document.getElementById("charSearchInput").value = "";
+    getAllPopupKeys().forEach(k => closePickerPopup(k));
     renderPickerPart();
     renderSkillsPart();
   }
@@ -1318,8 +1845,8 @@
         }
 
         if (!nameMatch && !matchedTier && matchedCosIdx === "") return null;
-        if (!matchedTier) {
-          matchedTier = CHAR_TIERS.find(t => getVariantData(c, t).skills.length > 0) || "evo";
+        if (!matchedTier || !hasVariantData(c, matchedTier)) {
+          matchedTier = getFirstAvailableVariant(c, CHAR_TIERS, "evo");
           if (!preview) {
             const first = getVariantData(c, matchedTier).skills[0];
             preview = first ? first.desc : "";
@@ -1456,6 +1983,7 @@
       }
     } else if (event.key === "Escape") {
       document.querySelectorAll(".suggestions-popup").forEach(el => el.classList.remove("show"));
+      getAllPopupKeys().forEach(k => closePickerPopup(k));
     }
   }
 
@@ -1464,6 +1992,13 @@
       if (!wrap.contains(e.target)) {
         const popup = wrap.querySelector(".suggestions-popup");
         if (popup) popup.classList.remove("show");
+      }
+    });
+
+    getAllPopupKeys().forEach(k => {
+      const wrap = document.getElementById(`pickerWrapper_${k}`);
+      if (wrap && !wrap.contains(e.target)) {
+        closePickerPopup(k);
       }
     });
   });
