@@ -993,6 +993,7 @@
     @media (max-width: 600px) {
       body { padding: 12px; }
       .part-picker { padding: 12px; }
+      .part-skills { padding: 12px; }
       .pendant-slot-card {
         grid-template-columns: 64px minmax(0, 1fr);
         gap: 8px;
@@ -1051,11 +1052,18 @@
       }
       .combined-skill-table th,
       .combined-skill-table td {
-        padding: 6px 6px;
+        padding: 6px 5px;
         font-size: 0.78rem;
       }
+      .combined-skill-table th.col-percent-hdr,
+      .combined-skill-table th.col-growth-hdr,
+      .combined-skill-table td.col-percent-cell,
+      .combined-skill-table td.col-growth-cell {
+        padding: 5px 2px;
+        font-size: 0.72rem;
+      }
       .col-zone-cell {
-        width: 112px !important;
+        width: 106px !important;
         padding: 5px 4px !important;
       }
       .group-thumb-box {
@@ -1070,10 +1078,15 @@
         font-size: 0.64rem;
       }
       .col-percent-cell {
-        width: 68px;
+        width: 48px;
       }
       .col-growth-cell {
-        width: 72px;
+        width: 54px;
+      }
+      .percent-chip,
+      .growth-chip {
+        padding: 2px 5px;
+        font-size: 0.72rem;
       }
     }
   </style>
