@@ -118,7 +118,7 @@
     }
 
     /* =========================================================
-       Loading: แถบไฟ fade สีเรื่อยๆ ไม่อิง % + แสดง % จริง + ลูกเต๋า 3D 2 ลูก
+       Loading: แถบไฟสัมพันธ์กับ % (100% เต็มวง) + fade สี smooth + ลูกเต๋า 3D 2 ลูก
        ========================================================= */
     .loading-card {
       background-color: var(--panel-dark);
@@ -150,7 +150,7 @@
       background: conic-gradient(
         from 0deg,
         rgb(253, 224, 71) 0deg,
-        rgba(255, 255, 255, 0.1) 0.1deg 360deg
+        rgba(255, 255, 255, 0.1) 0deg 360deg
       );
       -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 12px), #000 calc(100% - 11px));
       mask: radial-gradient(farthest-side, transparent calc(100% - 12px), #000 calc(100% - 11px));
@@ -1406,11 +1406,10 @@
   let pendantDatabase = [];
   let mysticStep = 0;
   let diceRollTimer = null;
-  let colorRafId = null;
+  let loaderRafId = null;
   let colorCycleStart = 0;
   let currentPct = 0;
   let targetPct = 0;
-  let pctRafId = null;
   let diceSpinTurns = {
     1: { turnsX: 0, turnsY: 0 },
     2: { turnsX: 0, turnsY: 0 }
@@ -1430,38 +1429,6 @@
     ]
   };
 
-  function renderPctLabel(val) {
-    const pctText = document.getElementById("loadingPct");
-    if (pctText) pctText.textContent = `${Math.round(val)}%`;
-  }
-
-  function setRealProgress(nextTarget) {
-    targetPct = Math.max(targetPct, Math.max(0, Math.min(100, Number(nextTarget) || 0)));
-    if (pctRafId !== null) return;
-
-    function stepPct() {
-      const diff = targetPct - currentPct;
-      if (Math.abs(diff) < 0.4) {
-        currentPct = targetPct;
-        renderPctLabel(currentPct);
-        pctRafId = null;
-        return;
-      }
-      currentPct += diff * 0.16;
-      renderPctLabel(currentPct);
-      pctRafId = requestAnimationFrame(stepPct);
-    }
-
-    pctRafId = requestAnimationFrame(stepPct);
-  }
-
-  function stopProgressLoop() {
-    if (pctRafId !== null) {
-      cancelAnimationFrame(pctRafId);
-      pctRafId = null;
-    }
-  }
-
   function lerpChannel(a, b, t) {
     return Math.round(a + (b - a) * t);
   }
@@ -1470,48 +1437,75 @@
     return t * t * (3 - 2 * t);
   }
 
-  // วงแหวนเปลี่ยนสี fade เรื่อยๆ ไม่อิงกับ %
-  function startColorCycle() {
-    stopColorCycle();
-    colorCycleStart = performance.now();
-    const segmentDurationMs = 1100;
+  function getSmoothCycleColor(now) {
+    const segmentDurationMs = 1150;
     const totalSegments = LOADER_COLORS.length;
-    const ring = document.getElementById("loaderRing");
+    const elapsed = now - colorCycleStart;
+    const totalCycleMs = segmentDurationMs * totalSegments;
+    const cyclePos = (elapsed % totalCycleMs) / segmentDurationMs;
+    const segIdx = Math.floor(cyclePos) % totalSegments;
+    const nextIdx = (segIdx + 1) % totalSegments;
+    const easedT = smoothEase(cyclePos - Math.floor(cyclePos));
 
-    function tick(now) {
-      const elapsed = now - colorCycleStart;
-      const totalCycleMs = segmentDurationMs * totalSegments;
-      const cyclePos = (elapsed % totalCycleMs) / segmentDurationMs;
-      const segIdx = Math.floor(cyclePos) % totalSegments;
-      const nextIdx = (segIdx + 1) % totalSegments;
-      const rawT = cyclePos - Math.floor(cyclePos);
-      const easedT = smoothEase(rawT);
+    const c1 = LOADER_COLORS[segIdx];
+    const c2 = LOADER_COLORS[nextIdx];
+    const r = lerpChannel(c1[0], c2[0], easedT);
+    const g = lerpChannel(c1[1], c2[1], easedT);
+    const b = lerpChannel(c1[2], c2[2], easedT);
 
-      const c1 = LOADER_COLORS[segIdx];
-      const c2 = LOADER_COLORS[nextIdx];
-      const r = lerpChannel(c1[0], c2[0], easedT);
-      const g = lerpChannel(c1[1], c2[1], easedT);
-      const b = lerpChannel(c1[2], c2[2], easedT);
-
-      const activeColor = `rgb(${r}, ${g}, ${b})`;
-      const dimColor = `rgba(${r}, ${g}, ${b}, 0.22)`;
-      document.documentElement.style.setProperty("--loader-color", activeColor);
-
-      if (ring) {
-        ring.style.background = `conic-gradient(from 0deg, ${activeColor} 0deg 115deg, ${dimColor} 185deg 300deg, ${activeColor} 360deg)`;
-      }
-
-      colorRafId = requestAnimationFrame(tick);
-    }
-
-    colorRafId = requestAnimationFrame(tick);
+    return { r, g, b, css: `rgb(${r}, ${g}, ${b})` };
   }
 
-  function stopColorCycle() {
-    if (colorRafId !== null) {
-      cancelAnimationFrame(colorRafId);
-      colorRafId = null;
+  function paintLoaderFrame(pctValue, now) {
+    const clampedPct = Math.max(0, Math.min(100, pctValue));
+    const deg = (clampedPct / 100) * 360;
+    const { css } = getSmoothCycleColor(now);
+
+    document.documentElement.style.setProperty("--loader-color", css);
+
+    const pctText = document.getElementById("loadingPct");
+    if (pctText) pctText.textContent = `${Math.round(clampedPct)}%`;
+
+    const ring = document.getElementById("loaderRing");
+    if (ring) {
+      if (deg <= 0.1) {
+        ring.style.background = `conic-gradient(from 0deg, rgba(255, 255, 255, 0.1) 0deg 360deg)`;
+      } else if (deg >= 359.9) {
+        ring.style.background = `conic-gradient(from 0deg, ${css} 0deg 360deg)`;
+      } else {
+        ring.style.background = `conic-gradient(from 0deg, ${css} 0deg ${deg}deg, rgba(255, 255, 255, 0.1) ${deg}deg 360deg)`;
+      }
     }
+  }
+
+  function startLoaderLoop() {
+    stopLoaderLoop();
+    colorCycleStart = performance.now();
+    paintLoaderFrame(currentPct, colorCycleStart);
+
+    function frame(now) {
+      const diff = targetPct - currentPct;
+      if (Math.abs(diff) > 0.08) {
+        currentPct += diff * 0.14;
+      } else {
+        currentPct = targetPct;
+      }
+      paintLoaderFrame(currentPct, now);
+      loaderRafId = requestAnimationFrame(frame);
+    }
+
+    loaderRafId = requestAnimationFrame(frame);
+  }
+
+  function stopLoaderLoop() {
+    if (loaderRafId !== null) {
+      cancelAnimationFrame(loaderRafId);
+      loaderRafId = null;
+    }
+  }
+
+  function setRealProgress(nextTarget) {
+    targetPct = Math.max(targetPct, Math.max(0, Math.min(100, Number(nextTarget) || 0)));
   }
 
   function buildDiceCube3D(cubeEl) {
@@ -1677,45 +1671,60 @@
 
   async function initData() {
     currentPct = 0;
-    targetPct = 0;
-    renderPctLabel(0);
-    startColorCycle();
+    targetPct = 8;
+    startLoaderLoop();
     startDiceLoop();
+
+    // ขยับขั้นระหว่างรอเครือข่ายเล็กน้อยให้เห็น % ไต่ขึ้นสมจริง (ไม่เกิน 35% จนกว่าข้อมูลจะมา)
+    const creepTimer = setInterval(() => {
+      if (targetPct < 35) {
+        setRealProgress(targetPct + 5);
+      }
+    }, 180);
 
     let completedSources = 0;
     const totalSources = 2;
 
     const loadChars = fetchDb(CHAR_WEB_APP_URL).then((chars) => {
       completedSources += 1;
-      setRealProgress((completedSources / totalSources) * 100);
+      setRealProgress(35 + (completedSources / totalSources) * 35);
       return chars;
     });
 
     const loadPendants = fetchDb(PENDANT_WEB_APP_URL).then((pendants) => {
       completedSources += 1;
-      setRealProgress((completedSources / totalSources) * 100);
+      setRealProgress(35 + (completedSources / totalSources) * 35);
       return pendants;
     });
 
     try {
       const [chars, pendants] = await Promise.all([loadChars, loadPendants]);
+      clearInterval(creepTimer);
+      setRealProgress(85);
+
       charDatabase = chars;
       pendantDatabase = pendants;
+      renderPickerPart();
+      renderSkillsPart();
+
       setRealProgress(100);
 
-      setTimeout(() => {
-        stopProgressLoop();
-        stopDiceLoop();
-        stopColorCycle();
-        document.getElementById("loadingBox").classList.add("is-hidden");
-        document.getElementById("partPicker").classList.remove("is-hidden");
-        renderPickerPart();
-        renderSkillsPart();
-      }, 300);
+      const waitFull100 = setInterval(() => {
+        if (currentPct >= 99.5) {
+          clearInterval(waitFull100);
+          paintLoaderFrame(100, performance.now());
+          setTimeout(() => {
+            stopLoaderLoop();
+            stopDiceLoop();
+            document.getElementById("loadingBox").classList.add("is-hidden");
+            document.getElementById("partPicker").classList.remove("is-hidden");
+          }, 260);
+        }
+      }, 40);
     } catch (err) {
-      stopProgressLoop();
+      clearInterval(creepTimer);
+      stopLoaderLoop();
       stopDiceLoop();
-      stopColorCycle();
       document.getElementById("loadingBox").innerHTML =
         `<div style="color:#fca5a5; font-weight:700;">เกิดข้อผิดพลาดในการโหลดข้อมูล: ${escapeHtml(err.message)}</div>`;
     }
