@@ -118,7 +118,7 @@
     }
 
     /* =========================================================
-       Loading: แถบไฟสัมพันธ์กับ % (100% เต็มวง) + fade สี smooth + ลูกเต๋า 3D 2 ลูก
+       Loading: แถบสีหลัก RGB + แสงซ้อน Extend 0->100 แล้ว Fade หายวนใหม่ + ลูกเต๋า 3D 2 ลูก
        ========================================================= */
     .loading-card {
       background-color: var(--panel-dark);
@@ -143,17 +143,35 @@
       justify-content: center;
     }
 
-    .loader-progress-ring {
+    .loader-ring-svg {
       position: absolute;
       inset: 0;
-      border-radius: 50%;
-      background: conic-gradient(
-        from 0deg,
-        rgb(253, 224, 71) 0deg,
-        rgba(255, 255, 255, 0.1) 0deg 360deg
-      );
-      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 12px), #000 calc(100% - 11px));
-      mask: radial-gradient(farthest-side, transparent calc(100% - 12px), #000 calc(100% - 11px));
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+      overflow: visible;
+    }
+
+    .loader-track-circle {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.11);
+      stroke-width: 12;
+    }
+
+    .loader-fill-circle {
+      fill: none;
+      stroke: var(--loader-color);
+      stroke-width: 12;
+      stroke-linecap: round;
+      transition: stroke 0.08s linear;
+    }
+
+    .loader-extend-circle {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.65);
+      stroke-width: 12;
+      stroke-linecap: round;
+      pointer-events: none;
     }
 
     .loader-inner-core {
@@ -1238,7 +1256,11 @@
 
   <div id="loadingBox" class="loading-card">
     <div class="loader-ring-wrap">
-      <div id="loaderRing" class="loader-progress-ring"></div>
+      <svg id="loaderRingSvg" class="loader-ring-svg" viewBox="0 0 184 184" aria-hidden="true">
+        <circle class="loader-track-circle" cx="92" cy="92" r="86" />
+        <circle id="loaderFillCircle" class="loader-fill-circle" cx="92" cy="92" r="86" />
+        <circle id="loaderExtendCircle" class="loader-extend-circle" cx="92" cy="92" r="86" />
+      </svg>
       <div class="loader-inner-core">
         <div class="dice-pair-3d">
           <div class="dice-scene-3d d1">
@@ -1375,6 +1397,9 @@
   const PENDANT_VARS = ["normal", "dark", "white"];
   const PENDANT_VAR_LABELS = { normal: "Normal", dark: "[ดาร์ค]", white: "[ไวท์]" };
 
+  const LOADER_RING_RADIUS = 86;
+  const LOADER_RING_CIRCUMFERENCE = 2 * Math.PI * LOADER_RING_RADIUS;
+
   const LOADER_COLORS = [
     [253, 224, 71],  // เหลือง
     [56, 189, 248],  // ฟ้า
@@ -1440,7 +1465,7 @@
   function getSmoothCycleColor(now) {
     const segmentDurationMs = 1150;
     const totalSegments = LOADER_COLORS.length;
-    const elapsed = now - colorCycleStart;
+    const elapsed = Math.max(0, now - colorCycleStart);
     const totalCycleMs = segmentDurationMs * totalSegments;
     const cyclePos = (elapsed % totalCycleMs) / segmentDurationMs;
     const segIdx = Math.floor(cyclePos) % totalSegments;
@@ -1457,25 +1482,63 @@
   }
 
   function paintLoaderFrame(pctValue, now) {
-    const clampedPct = Math.max(0, Math.min(100, pctValue));
-    const deg = (clampedPct / 100) * 360;
-    const { css } = getSmoothCycleColor(now);
+    try {
+      const clampedPct = Math.max(0, Math.min(100, Number(pctValue) || 0));
+      const activeLen = (clampedPct / 100) * LOADER_RING_CIRCUMFERENCE;
+      const { css } = getSmoothCycleColor(now);
 
-    document.documentElement.style.setProperty("--loader-color", css);
+      document.documentElement.style.setProperty("--loader-color", css);
 
-    const pctText = document.getElementById("loadingPct");
-    if (pctText) pctText.textContent = `${Math.round(clampedPct)}%`;
+      const pctText = document.getElementById("loadingPct");
+      if (pctText) pctText.textContent = `${Math.round(clampedPct)}%`;
 
-    const ring = document.getElementById("loaderRing");
-    if (ring) {
-      if (deg <= 0.1) {
-        ring.style.background = "conic-gradient(from 0deg, rgba(255, 255, 255, 0.1) 0deg 360deg)";
-      } else if (deg >= 359.9) {
-        ring.style.background = `conic-gradient(from 0deg, ${css} 0deg 360deg)`;
-      } else {
-        ring.style.background = `conic-gradient(from 0deg, ${css} 0deg ${deg}deg, rgba(255, 255, 255, 0.1) ${deg}deg 360deg)`;
+      const fillEl = document.getElementById("loaderFillCircle");
+      const extendEl = document.getElementById("loaderExtendCircle");
+
+      // 1. แถบสีหลัก RGB ตาม % จริง (0% -> 100%)
+      if (fillEl) {
+        if (activeLen <= 0.2) {
+          fillEl.style.opacity = "0";
+          fillEl.setAttribute("stroke-dasharray", `0 ${LOADER_RING_CIRCUMFERENCE}`);
+          fillEl.setAttribute("stroke-dashoffset", "0");
+        } else {
+          fillEl.style.opacity = "1";
+          fillEl.setAttribute("stroke-dasharray", `${activeLen} ${LOADER_RING_CIRCUMFERENCE}`);
+          fillEl.setAttribute("stroke-dashoffset", "0");
+        }
       }
-    }
+
+      // 2. แสงซ้อนวิ่งลักษณะ Extend จาก 0 -> 100 ทับแบบ stable แล้ว fade หายวนใหม่
+      if (extendEl) {
+        const loopDurationMs = 1100;
+        const cyclePhase = ((now - colorCycleStart) % loopDurationMs + loopDurationMs) % loopDurationMs / loopDurationMs;
+
+        // ช่วง 0.00 -> 0.72: ยืด (extend) ความยาวจาก 0 ไปถึงเต็มวง 100% แบบ stable
+        // ช่วง 0.72 -> 1.00: คงความยาวเต็มวงไว้แล้วค่อยๆ fade หายไป
+        let extendRatio = 1;
+        let alpha = 0.62;
+
+        if (cyclePhase < 0.72) {
+          const gProgress = smoothEase(cyclePhase / 0.72);
+          extendRatio = gProgress;
+          alpha = 0.62;
+        } else {
+          const fProgress = (cyclePhase - 0.72) / 0.28;
+          extendRatio = 1;
+          alpha = 0.62 * (1 - smoothEase(fProgress));
+        }
+
+        const extendLen = extendRatio * LOADER_RING_CIRCUMFERENCE;
+        if (extendLen <= 0.4 || alpha <= 0.01) {
+          extendEl.style.opacity = "0";
+          extendEl.setAttribute("stroke-dasharray", `0 ${LOADER_RING_CIRCUMFERENCE}`);
+        } else {
+          extendEl.style.opacity = String(alpha.toFixed(3));
+          extendEl.setAttribute("stroke-dasharray", `${extendLen} ${LOADER_RING_CIRCUMFERENCE}`);
+          extendEl.setAttribute("stroke-dashoffset", "0");
+        }
+      }
+    } catch (_) {}
   }
 
   function startLoaderLoop() {
