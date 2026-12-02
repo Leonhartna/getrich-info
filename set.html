@@ -1469,7 +1469,7 @@
     const ring = document.getElementById("loaderRing");
     if (ring) {
       if (deg <= 0.1) {
-        ring.style.background = `conic-gradient(from 0deg, rgba(255, 255, 255, 0.1) 0deg 360deg)`;
+        ring.style.background = "conic-gradient(from 0deg, rgba(255, 255, 255, 0.1) 0deg 360deg)";
       } else if (deg >= 359.9) {
         ring.style.background = `conic-gradient(from 0deg, ${css} 0deg 360deg)`;
       } else {
@@ -1485,8 +1485,8 @@
 
     function frame(now) {
       const diff = targetPct - currentPct;
-      if (Math.abs(diff) > 0.08) {
-        currentPct += diff * 0.14;
+      if (Math.abs(diff) > 0.15) {
+        currentPct += diff * 0.32;
       } else {
         currentPct = targetPct;
       }
@@ -1671,11 +1671,10 @@
 
   async function initData() {
     currentPct = 0;
-    targetPct = 8;
+    targetPct = 10;
     startLoaderLoop();
     startDiceLoop();
 
-    // ขยับขั้นระหว่างรอเครือข่ายเล็กน้อยให้เห็น % ไต่ขึ้นสมจริง (ไม่เกิน 35% จนกว่าข้อมูลจะมา)
     const creepTimer = setInterval(() => {
       if (targetPct < 35) {
         setRealProgress(targetPct + 5);
@@ -1710,17 +1709,18 @@
       setRealProgress(100);
 
       const waitFull100 = setInterval(() => {
-        if (currentPct >= 99.5) {
+        if (currentPct >= 99) {
           clearInterval(waitFull100);
+          currentPct = 100;
           paintLoaderFrame(100, performance.now());
           setTimeout(() => {
             stopLoaderLoop();
             stopDiceLoop();
             document.getElementById("loadingBox").classList.add("is-hidden");
             document.getElementById("partPicker").classList.remove("is-hidden");
-          }, 260);
+          }, 220);
         }
-      }, 40);
+      }, 30);
     } catch (err) {
       clearInterval(creepTimer);
       stopLoaderLoop();
