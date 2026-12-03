@@ -1453,7 +1453,7 @@
           <div id="loadingPct" class="loading-pct-center">0%</div>
         </div>
       </div>
-      <div class="loading-caption">กำลังโหลดฐานข้อมูลจี้เครื่องราง...</div>
+      <div id="loadingCaption" class="loading-caption">กำลังโหลดฐานข้อมูลจี้เครื่องราง...</div>
     </div>
 
     <div id="mainControls" class="is-hidden">
@@ -1714,10 +1714,11 @@
   };
 
   let diceRollTimer = null;
-  let loaderRafId = null;
+  let loaderLoopTimer = null;
   let shimmerStart = 0;
   let currentPct = 0;
   let targetPct = 0;
+  let isLoadingActive = false;
   let diceSpinTurns = {
     1: { turnsX: 0, turnsY: 0 },
     2: { turnsX: 0, turnsY: 0 }
@@ -1770,35 +1771,53 @@
     } catch (_) {}
   }
 
+  function stepLoaderState(now) {
+    const diff = targetPct - currentPct;
+    if (Math.abs(diff) > 0.2) {
+      currentPct += diff * 0.35;
+    } else {
+      currentPct = targetPct;
+    }
+    paintLoaderFrame(currentPct, now);
+  }
+
   function startLoaderLoop() {
     stopLoaderLoop();
     shimmerStart = performance.now();
     paintLoaderFrame(currentPct, shimmerStart);
 
-    function frame(now) {
-      const diff = targetPct - currentPct;
-      if (Math.abs(diff) > 0.15) {
-        currentPct += diff * 0.25;
-      } else {
-        currentPct = targetPct;
-      }
-      paintLoaderFrame(currentPct, now);
-      loaderRafId = requestAnimationFrame(frame);
+    function tick() {
+      if (!isLoadingActive) return;
+      stepLoaderState(performance.now());
+      loaderLoopTimer = setTimeout(tick, 33);
     }
 
-    loaderRafId = requestAnimationFrame(frame);
+    loaderLoopTimer = setTimeout(tick, 33);
   }
 
   function stopLoaderLoop() {
-    if (loaderRafId !== null) {
-      cancelAnimationFrame(loaderRafId);
-      loaderRafId = null;
+    if (loaderLoopTimer !== null) {
+      clearTimeout(loaderLoopTimer);
+      loaderLoopTimer = null;
     }
   }
 
-  function setRealProgress(nextTarget) {
-    targetPct = Math.max(0, Math.min(100, Number(nextTarget) || 0));
+  function setRealProgress(nextTarget, captionText) {
+    targetPct = Math.max(targetPct, Math.max(0, Math.min(100, Number(nextTarget) || 0)));
+    if (captionText) {
+      const captionEl = document.getElementById("loadingCaption");
+      if (captionEl) captionEl.textContent = captionText;
+    }
+    if (isLoadingActive) {
+      stepLoaderState(performance.now());
+    }
   }
+
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && isLoadingActive) {
+      stepLoaderState(performance.now());
+    }
+  });
 
   function buildDiceCube3D(cubeEl) {
     if (!cubeEl) return;
@@ -1910,6 +1929,7 @@
     const loadingBox = document.getElementById("loadingBox");
     const detailsArea = document.getElementById("pendantDetails");
 
+    isLoadingActive = true;
     currentPct = 0;
     targetPct = 5;
     setMainControlsVisible(false);
@@ -1926,33 +1946,29 @@
   }
 
   function finishLoadingBarAndShowControls() {
-    setRealProgress(100);
+    setRealProgress(100, "โหลดฐานข้อมูลสำเร็จ (100%)");
+    currentPct = 100;
+    paintLoaderFrame(100, performance.now());
 
     return new Promise(resolve => {
-      const waitFull100 = setInterval(() => {
-        if (currentPct >= 99) {
-          clearInterval(waitFull100);
-          currentPct = 100;
-          paintLoaderFrame(100, performance.now());
+      setTimeout(() => {
+        isLoadingActive = false;
+        stopLoaderLoop();
+        stopDiceLoop();
+        const loadingBox = document.getElementById("loadingBox");
+        if (loadingBox) {
+          loadingBox.classList.add("done");
           setTimeout(() => {
-            stopLoaderLoop();
-            stopDiceLoop();
-            const loadingBox = document.getElementById("loadingBox");
-            if (loadingBox) {
-              loadingBox.classList.add("done");
-              setTimeout(() => {
-                loadingBox.classList.add("is-hidden");
-                loadingBox.classList.remove("done");
-                setMainControlsVisible(true);
-                resolve();
-              }, 220);
-            } else {
-              setMainControlsVisible(true);
-              resolve();
-            }
-          }, 280);
+            loadingBox.classList.add("is-hidden");
+            loadingBox.classList.remove("done");
+            setMainControlsVisible(true);
+            resolve();
+          }, 200);
+        } else {
+          setMainControlsVisible(true);
+          resolve();
         }
-      }, 30);
+      }, 220);
     });
   }
 
@@ -1971,10 +1987,6 @@
     return getVariantData(pendant, variantKey).skills;
   }
 
-  /**
-   * เกณฑ์ดึงรูปจากเลขเกรดต่ำสุด (01 = normal -> 02 = dark -> 03 = white)
-   * หากในข้อมูลมีเลขเกรดหรือลำดับ variant ให้เลือกรูปที่มีเลขต่ำสุดก่อนเสมอ
-   */
   function getLowestGradePendantImage(pendant) {
     if (!pendant) return "";
 
@@ -2669,7 +2681,7 @@
     `;
   }
 
-  function fetchWithProgress(url, onProgress, timeoutMs = 15000) {
+  function fetchWithProgress(url, onProgress, timeoutMs = 30000) {
     return new Promise((resolve, reject) => {
       const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
       const timer = setTimeout(() => {
@@ -2677,14 +2689,18 @@
         reject(new Error("หมดเวลาในการเชื่อมต่อ Web App"));
       }, timeoutMs);
 
-      fetch(url, controller ? { signal: controller.signal } : undefined)
+      fetch(url, {
+        ...(controller ? { signal: controller.signal } : {}),
+        keepalive: false,
+        cache: "no-store"
+      })
         .then(response => {
           clearTimeout(timer);
           if (!response.ok) {
             throw new Error(`HTTP ${response.status}`);
           }
 
-          if (typeof onProgress === "function") onProgress(35);
+          if (typeof onProgress === "function") onProgress(35, "กำลังรับข้อมูลจากฐานข้อมูล...");
 
           const contentLength = Number(response.headers.get("content-length") || 0);
           if (response.body && typeof response.body.getReader === "function") {
@@ -2702,7 +2718,7 @@
                     offset += chunk.length;
                   }
                   const text = new TextDecoder("utf-8").decode(combined);
-                  if (typeof onProgress === "function") onProgress(75);
+                  if (typeof onProgress === "function") onProgress(75, "รับข้อมูลครบถ้วน กำลังแปลงข้อมูล...");
                   resolve(text);
                   return;
                 }
@@ -2711,10 +2727,10 @@
                 if (typeof onProgress === "function") {
                   if (contentLength > 0) {
                     const ratio = Math.min(1, receivedLength / contentLength);
-                    onProgress(35 + ratio * 40);
+                    onProgress(35 + ratio * 40, "กำลังดาวน์โหลดข้อมูลจี้...");
                   } else {
                     const softStep = Math.min(72, 35 + Math.log10(1 + receivedLength / 1024) * 18);
-                    onProgress(softStep);
+                    onProgress(softStep, "กำลังรับข้อมูลต่อเนื่อง...");
                   }
                 }
                 return readChunk();
@@ -2725,7 +2741,7 @@
           }
 
           return response.text().then(text => {
-            if (typeof onProgress === "function") onProgress(75);
+            if (typeof onProgress === "function") onProgress(75, "รับข้อมูลครบถ้วน กำลังแปลงข้อมูล...");
             return text;
           });
         })
@@ -2736,12 +2752,12 @@
     });
   }
 
-  function fetchJsonp(url, onProgress, timeoutMs = 15000) {
+  function fetchJsonp(url, onProgress, timeoutMs = 30000) {
     return new Promise((resolve, reject) => {
       const callbackName = "handlePendantJsonp_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
       const script = document.createElement("script");
 
-      if (typeof onProgress === "function") onProgress(25);
+      if (typeof onProgress === "function") onProgress(25, "กำลังเชื่อมต่อสำรองผ่าน JSONP...");
 
       const timer = setTimeout(() => {
         cleanup();
@@ -2757,7 +2773,7 @@
       }
 
       window[callbackName] = function (data) {
-        if (typeof onProgress === "function") onProgress(75);
+        if (typeof onProgress === "function") onProgress(75, "รับข้อมูลสำรองสำเร็จ กำลังประมวลผล...");
         cleanup();
         resolve(data);
       };
@@ -2773,34 +2789,52 @@
     });
   }
 
+  async function requestPendantPayload(retryCount = 1) {
+    try {
+      const rawText = await fetchWithProgress(
+        WEB_APP_URL,
+        (pct, msg) => setRealProgress(pct, msg),
+        30000
+      );
+      return JSON.parse(rawText);
+    } catch (fetchErr) {
+      try {
+        return await fetchJsonp(
+          WEB_APP_URL,
+          (pct, msg) => setRealProgress(pct, msg),
+          30000
+        );
+      } catch (jsonpErr) {
+        if (retryCount > 0) {
+          setRealProgress(12, "การเชื่อมต่อช้า กำลังลองใหม่อัตโนมัติ...");
+          return requestPendantPayload(retryCount - 1);
+        }
+        throw jsonpErr;
+      }
+    }
+  }
+
   async function loadPendantsFromSheet() {
     const loadingBox = document.getElementById("loadingBox");
     const container = document.getElementById("pendantDetails");
 
     startLoadingBar();
-    setRealProgress(15);
+    setRealProgress(15, "กำลังส่งคำขอไปยัง Google Apps Script...");
 
     try {
-      let json = null;
-
-      try {
-        const rawText = await fetchWithProgress(WEB_APP_URL, pct => setRealProgress(pct));
-        json = JSON.parse(rawText);
-      } catch (fetchErr) {
-        json = await fetchJsonp(WEB_APP_URL, pct => setRealProgress(pct));
-      }
+      const json = await requestPendantPayload(1);
 
       if (!json || !json.ok || !Array.isArray(json.data)) {
         throw new Error((json && json.error) || "รูปแบบข้อมูลจาก Web App ไม่ถูกต้อง");
       }
 
-      setRealProgress(85);
+      setRealProgress(85, "กำลังจัดเตรียมรายการจี้เครื่องราง...");
       pendantDatabase = json.data;
       selectedMainId = "";
       selectedCompareIds[1] = "";
       selectedCompareIds[2] = "";
 
-      setRealProgress(92);
+      setRealProgress(92, "กำลังอัปเดตเมนูและตาราง...");
       updatePickerButtonDisplay("main", "");
       updatePickerButtonDisplay("1", "");
       updatePickerButtonDisplay("2", "");
@@ -2811,9 +2845,10 @@
       renderSelectedPendant();
       renderComparisonTable();
 
-      setRealProgress(97);
+      setRealProgress(97, "กำลังเสร็จสิ้น...");
       await finishLoadingBarAndShowControls();
     } catch (error) {
+      isLoadingActive = false;
       stopLoaderLoop();
       stopDiceLoop();
       if (loadingBox) loadingBox.classList.add("is-hidden");
