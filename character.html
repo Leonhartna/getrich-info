@@ -142,82 +142,197 @@
       display: none !important;
     }
 
-    /* แถบ Loading แบบไฟเต็มหลอด */
-    .loading-panel {
-      padding: 18px 16px;
-      border-radius: 10px;
-      background-color: var(--surface);
+    /* =========================================================
+       Loading: วงแหวนสีไล่ระดับ #54b4c7 -> #fde047 + แสงขาววาบวิ่ง + ลูกเต๋า 3D + %
+       ========================================================= */
+    .loading-card {
+      background-color: var(--panel-dark);
       border: 1px solid var(--border);
-      transition: opacity 0.25s ease, transform 0.25s ease;
+      border-radius: 16px;
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28);
+      transition: opacity 0.22s ease, transform 0.22s ease;
     }
 
-    .loading-panel.done {
+    .loading-card.done {
       opacity: 0;
       transform: translateY(-4px);
       pointer-events: none;
     }
 
-    .loading-top {
+    .loader-ring-wrap {
+      position: relative;
+      width: 184px;
+      height: 184px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--text);
+      justify-content: center;
     }
 
-    .loading-percent {
+    .loader-ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+      overflow: visible;
+    }
+
+    .loader-track-circle {
+      fill: none;
+      stroke: var(--panel-darker);
+      stroke-width: 12;
+    }
+
+    .loader-fill-circle {
+      fill: none;
+      stroke: url(#pendantRingGrad);
+      stroke-width: 12;
+      stroke-linecap: round;
+    }
+
+    .loader-shimmer-circle {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.65);
+      stroke-width: 12;
+      stroke-linecap: round;
+      pointer-events: none;
+    }
+
+    .loader-inner-core {
+      position: relative;
+      z-index: 2;
+      width: 152px;
+      height: 152px;
+      border-radius: 50%;
+      background-color: var(--panel-darker);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.38);
+    }
+
+    .dice-pair-3d {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      height: 62px;
+      width: 100%;
+    }
+
+    .dice-scene-3d {
+      width: 34px;
+      height: 50px;
+      perspective: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dice-drop-3d {
+      width: 28px;
+      height: 28px;
+      position: relative;
+      transform-style: preserve-3d;
+    }
+
+    .dice-scene-3d.d1 .dice-drop-3d {
+      animation: diceDrop3D 1.1s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+    }
+
+    .dice-scene-3d.d2 .dice-drop-3d {
+      animation: diceDrop3D 1.1s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s infinite;
+    }
+
+    .dice-cube-3d {
+      width: 28px;
+      height: 28px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .dice-face-3d {
+      position: absolute;
+      inset: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: linear-gradient(145deg, #ffffff, #e2e8f0);
+      border: 1px solid #cbd5e1;
+      box-shadow: inset 0 0 3px rgba(15, 23, 42, 0.18);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 3.5px;
+      place-items: center;
+      backface-visibility: hidden;
+    }
+
+    .dice-face-front  { transform: rotateY(0deg) translateZ(14px); }
+    .dice-face-back   { transform: rotateY(180deg) translateZ(14px); }
+    .dice-face-right  { transform: rotateY(90deg) translateZ(14px); }
+    .dice-face-left   { transform: rotateY(-90deg) translateZ(14px); }
+    .dice-face-top    { transform: rotateX(90deg) translateZ(14px); }
+    .dice-face-bottom { transform: rotateX(-90deg) translateZ(14px); }
+
+    .pip-3d {
+      width: 4.8px;
+      height: 4.8px;
+      border-radius: 50%;
+      background-color: #0f172a;
+      opacity: 0;
+    }
+
+    .pip-3d.red {
+      background-color: #dc2626;
+      width: 5.8px;
+      height: 5.8px;
+    }
+
+    .pip-3d.on {
+      opacity: 1;
+    }
+
+    .loading-pct-center {
+      font-size: 1.15rem;
+      font-weight: 800;
       color: #fde047;
-      font-weight: 700;
+      letter-spacing: 0.4px;
+      line-height: 1.1;
       font-variant-numeric: tabular-nums;
     }
 
-    .loading-track {
-      position: relative;
-      width: 100%;
-      height: 14px;
-      border-radius: 999px;
-      background-color: var(--surface-soft);
-      overflow: hidden;
-      box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.35);
+    .loading-caption {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
     }
 
-    .loading-fill {
-      position: relative;
-      width: 0%;
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #48a9bd 0%, #54b4c7 60%, #fde047 100%);
-      box-shadow: 0 0 12px rgba(72, 169, 189, 0.55);
-      transition: width 0.22s ease-out, box-shadow 0.25s ease;
-    }
-
-    .loading-fill::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: linear-gradient(
-        90deg,
-        rgba(255, 255, 255, 0) 0%,
-        rgba(255, 255, 255, 0.45) 50%,
-        rgba(255, 255, 255, 0) 100%
-      );
-      animation: shimmerSweep 1.15s infinite;
-    }
-
-    .loading-fill.full {
-      background: linear-gradient(90deg, #16a34a 0%, #22c55e 65%, #4ade80 100%);
-      box-shadow: 0 0 16px rgba(34, 197, 94, 0.75);
-    }
-
-    @keyframes shimmerSweep {
-      0% { transform: translateX(-100%); }
-      100% { transform: translateX(100%); }
+    @keyframes diceDrop3D {
+      0% {
+        transform: translateY(-16px) scale(0.92);
+      }
+      50% {
+        transform: translateY(4px) scale(1.05, 0.9);
+      }
+      68% {
+        transform: translateY(-4px) scale(0.98, 1.03);
+      }
+      84%, 100% {
+        transform: translateY(2px) scale(1, 1);
+      }
     }
 
     .search-wrapper {
@@ -331,11 +446,6 @@
       font-size: 0.88rem;
     }
 
-    /* =========================================================
-       แถบปุ่ม "เลือกตัวละคร" + Pop-up แบบเดียวกับจี้เครื่องราง:
-       - อิงตำแหน่งใกล้ปุ่มที่กด
-       - แสดงสูงสุด 3 ตัวละครต่อความสูงลิสต์ + ปุ่มลูกศรเลื่อนขึ้น/ลงแนวตั้งด้านขวา
-       ========================================================= */
     .picker-anchor {
       position: relative;
     }
@@ -498,7 +608,6 @@
       padding: 10px 12px;
     }
 
-    /* แสดงสูงสุด 3 ตัวละคร (84px * 3 + ช่องว่าง 8px * 2 = 268px) */
     .char-modal-list {
       flex: 1;
       min-width: 0;
@@ -595,7 +704,6 @@
       color: #fde047;
     }
 
-    /* ปุ่มลูกศรเลื่อนขึ้น-ลงแนวตั้งด้านขวา (แบบเดียวกับจี้เครื่องราง) */
     .popup-scroll-controls {
       display: flex;
       flex-direction: column;
@@ -639,9 +747,6 @@
       font-size: 0.95rem;
     }
 
-    /* =========================================================
-       โหมดแนวนอน (หน้าจอกว้าง): รูปซ้ายสุดใหญ่ + ขวาเป็นหัวข้อและสกิลด้านล่าง
-       ========================================================= */
     .char-layout {
       margin-top: 20px;
       display: grid;
@@ -959,9 +1064,6 @@
       line-height: 1.6;
     }
 
-    /* =========================================================
-       หมวดเปรียบเทียบตัวละคร (เปิด-ปิดด้วยปุ่มด้านบน)
-       ========================================================= */
     .compare-section {
       margin-top: 20px;
       background: var(--card);
@@ -1185,11 +1287,6 @@
       }
     }
 
-    /* =========================================================
-       โหมดแนวตั้ง (หน้าจอแคบ): แบ่งเป็น 2 Partition
-       Partition บน: รูปซ้าย + ขวาเรียง 3 บรรทัด (ชื่อ / คอสตูม / ระดับ)
-       Partition ล่าง: ตารางสกิล
-       ========================================================= */
     @media (max-width: 700px) {
       body { padding: 12px; }
       .top-header { margin-bottom: 12px; gap: 8px; }
@@ -1198,9 +1295,6 @@
       .compare-toggle-btn { padding: 6px 10px; font-size: 0.78rem; }
       .card, .compare-section { padding: 14px; border-radius: 10px; }
       .compare-section-title { font-size: 1.02rem; }
-      .loading-panel { padding: 14px 12px; }
-      .loading-top { font-size: 0.84rem; }
-      .loading-track { height: 11px; }
       .search-wrapper { margin-bottom: 10px; }
       .search-row { gap: 6px; }
       .search-input { padding: 9px 10px; font-size: 0.86rem; }
@@ -1212,7 +1306,6 @@
       .picker-trigger-btn { padding: 10px 12px; font-size: 0.88rem; }
       .clear-btn { width: 40px; height: 40px; font-size: 0.95rem; }
 
-      /* แสดงสูงสุด 3 ตัวละครบนมือถือ (74px * 3 + 8px * 2 = 238px) */
       .char-modal-list { height: 238px; max-height: 238px; }
       .char-list-item { height: 74px; min-height: 74px; padding: 8px 10px; gap: 10px; }
       .char-list-thumb { width: 54px; height: 54px; }
@@ -1227,7 +1320,6 @@
         gap: 16px;
       }
 
-      /* Partition บน: ซ้ายเป็นรูป, ขวาเรียง 3 บรรทัด */
       .char-top-partition {
         display: grid;
         grid-template-columns: 148px minmax(0, 1fr);
@@ -1252,7 +1344,6 @@
         gap: 8px;
       }
 
-      /* บรรทัดที่ 1: ชื่อตัวละคร */
       .char-row-name {
         width: 100%;
       }
@@ -1267,7 +1358,6 @@
         font-size: 0.92rem;
       }
 
-      /* บรรทัดที่ 2: dropdown คอสตูม */
       .char-row-costume {
         width: 100%;
       }
@@ -1290,7 +1380,6 @@
         font-size: 0.84rem;
       }
 
-      /* บรรทัดที่ 3: tab ระดับ */
       .char-row-variants {
         width: 100%;
       }
@@ -1308,7 +1397,6 @@
         text-align: center;
       }
 
-      /* Partition ล่าง: แสดงสกิล */
       .costume-heading { font-size: 0.84rem; padding: 6px 10px; }
       th, td { padding: 8px 4px; font-size: 0.76rem; line-height: 1.42; }
       .col-slot { width: 30px; }
@@ -1511,7 +1599,7 @@
   </section>
 </div>
 
-<!-- Pop-up Overlay ลิสต์ตัวละคร (แบบเดียวกับจี้เครื่องราง) -->
+<!-- Pop-up Overlay ลิสต์ตัวละคร -->
 <div
   id="charModalBackdrop"
   class="char-modal-backdrop"
@@ -1562,17 +1650,33 @@
     mystic: "[มิสติก]"
   };
 
+  const LOADER_RING_RADIUS = 86;
+  const LOADER_RING_CIRCUMFERENCE = 2 * Math.PI * LOADER_RING_RADIUS;
+
+  const DICE_FACES = {
+    1: [4],
+    2: [2, 6],
+    3: [2, 4, 6],
+    4: [0, 2, 6, 8],
+    5: [0, 2, 4, 6, 8],
+    6: [0, 2, 3, 5, 6, 8]
+  };
+
+  const DICE_ROTATIONS = {
+    1: { x: 0, y: 0 },
+    2: { x: 0, y: -90 },
+    3: { x: -90, y: 0 },
+    4: { x: 90, y: 0 },
+    5: { x: 0, y: 90 },
+    6: { x: 0, y: 180 }
+  };
+
   let charDatabase = [];
   let activeVariant = "evo";
-  // 0 = ยังไม่ได้เข้าโหมดมิสติก (แสดง "[มิสติก]")
-  // 1 = มิสติก 1 (แสดง "[มิสติก 1]" และตัดสกิลช่องสุดท้ายออก 1 ช่อง)
-  // 2 = มิสติก 2 (แสดง "[มิสติก 2]" และแสดงสกิลทั้งหมด)
   let mysticStep = 0;
   let selectedCostumeIndex = "";
-  let loadingTimer = null;
-  let currentProgress = 0;
 
-  let activeModalTarget = "main"; // "main" | "1" | "2"
+  let activeModalTarget = "main";
   let isCompareOpen = false;
   const selectedCompareIds = {
     1: "",
@@ -1585,6 +1689,16 @@
   const compareMysticSteps = {
     1: 0,
     2: 0
+  };
+
+  let diceRollTimer = null;
+  let loaderRafId = null;
+  let shimmerStart = 0;
+  let currentPct = 0;
+  let targetPct = 0;
+  let diceSpinTurns = {
+    1: { turnsX: 0, turnsY: 0 },
+    2: { turnsX: 0, turnsY: 0 }
   };
 
   function hasVariantData(character, variantKey) {
@@ -1679,83 +1793,296 @@
     }
   }
 
-  function startLoadingBar() {
+  /* =========================================================
+     Loading: วงแหวนสีไล่ระดับ #54b4c7 -> #fde047 + แสงขาววาบวิ่ง + ลูกเต๋า 3D + % ตามจริง
+     ========================================================= */
+  function smoothEase(t) {
+    return t * t * (3 - 2 * t);
+  }
+
+  function paintLoaderFrame(pctValue, now) {
+    try {
+      const clampedPct = Math.max(0, Math.min(100, Number(pctValue) || 0));
+      const activeLen = (clampedPct / 100) * LOADER_RING_CIRCUMFERENCE;
+
+      const pctText = document.getElementById("loadingPct");
+      if (pctText) pctText.textContent = `${Math.round(clampedPct)}%`;
+
+      const fillEl = document.getElementById("loaderFillCircle");
+      const shimmerEl = document.getElementById("loaderShimmerCircle");
+
+      if (fillEl) {
+        if (activeLen <= 0.2) {
+          fillEl.style.opacity = "0";
+          fillEl.setAttribute("stroke-dasharray", `0 ${LOADER_RING_CIRCUMFERENCE}`);
+          fillEl.setAttribute("stroke-dashoffset", "0");
+        } else {
+          fillEl.style.opacity = "1";
+          fillEl.setAttribute("stroke-dasharray", `${activeLen} ${LOADER_RING_CIRCUMFERENCE}`);
+          fillEl.setAttribute("stroke-dashoffset", "0");
+        }
+      }
+
+      if (shimmerEl) {
+        if (activeLen <= 4) {
+          shimmerEl.style.opacity = "0";
+          shimmerEl.setAttribute("stroke-dasharray", `0 ${LOADER_RING_CIRCUMFERENCE}`);
+        } else {
+          const sweepDurationMs = 1150;
+          const phase = ((now - shimmerStart) % sweepDurationMs + sweepDurationMs) % sweepDurationMs / sweepDurationMs;
+          const pulse = Math.sin(phase * Math.PI);
+          const beamLen = Math.min(activeLen * 0.42, Math.max(18, LOADER_RING_CIRCUMFERENCE * 0.14));
+          const travelRange = Math.max(1, activeLen - beamLen);
+          const headPos = phase * travelRange;
+
+          shimmerEl.style.opacity = String((0.12 + 0.55 * smoothEase(pulse)).toFixed(3));
+          shimmerEl.setAttribute("stroke-dasharray", `${beamLen} ${LOADER_RING_CIRCUMFERENCE}`);
+          shimmerEl.setAttribute("stroke-dashoffset", String(-headPos));
+        }
+      }
+    } catch (_) {}
+  }
+
+  function startLoaderLoop() {
+    stopLoaderLoop();
+    shimmerStart = performance.now();
+    paintLoaderFrame(currentPct, shimmerStart);
+
+    function frame(now) {
+      const diff = targetPct - currentPct;
+      if (Math.abs(diff) > 0.15) {
+        currentPct += diff * 0.25;
+      } else {
+        currentPct = targetPct;
+      }
+      paintLoaderFrame(currentPct, now);
+      loaderRafId = requestAnimationFrame(frame);
+    }
+
+    loaderRafId = requestAnimationFrame(frame);
+  }
+
+  function stopLoaderLoop() {
+    if (loaderRafId !== null) {
+      cancelAnimationFrame(loaderRafId);
+      loaderRafId = null;
+    }
+  }
+
+  function buildDiceCube3D(cubeEl) {
+    if (!cubeEl) return;
+    const faceNames = ["front", "back", "right", "left", "top", "bottom"];
+    cubeEl.innerHTML = faceNames.map(face => {
+      const pipsHtml = Array.from({ length: 9 }, (_, idx) => {
+        const cls = idx === 4 ? "pip-3d red" : "pip-3d";
+        return `<span class="${cls}"></span>`;
+      }).join("");
+      return `<div class="dice-face-3d dice-face-${face}">${pipsHtml}</div>`;
+    }).join("");
+  }
+
+  function setDiceCube3DFace(cubeEl, diceKey, num) {
+    if (!cubeEl) return;
+    const activeIndices = DICE_FACES[num] || DICE_FACES[1];
+    cubeEl.querySelectorAll(".dice-face-3d").forEach(faceEl => {
+      const pips = faceEl.querySelectorAll(".pip-3d");
+      pips.forEach((pip, idx) => {
+        pip.classList.toggle("on", activeIndices.includes(idx));
+        if (num === 1 && idx === 4) {
+          pip.classList.add("red");
+        } else if (idx === 4) {
+          pip.classList.remove("red");
+        }
+      });
+    });
+
+    const baseRot = DICE_ROTATIONS[num] || DICE_ROTATIONS[1];
+    const spin = diceSpinTurns[diceKey];
+    spin.turnsX += 360;
+    spin.turnsY += 360;
+    cubeEl.style.transform = `rotateX(${spin.turnsX + baseRot.x}deg) rotateY(${spin.turnsY + baseRot.y}deg)`;
+  }
+
+  function startDiceLoop() {
+    const c1 = document.getElementById("diceCube1");
+    const c2 = document.getElementById("diceCube2");
+    buildDiceCube3D(c1);
+    buildDiceCube3D(c2);
+    diceSpinTurns = {
+      1: { turnsX: 0, turnsY: 0 },
+      2: { turnsX: 0, turnsY: 0 }
+    };
+    setDiceCube3DFace(c1, 1, 2);
+    setDiceCube3DFace(c2, 2, 5);
+
+    if (diceRollTimer) clearInterval(diceRollTimer);
+    diceRollTimer = setInterval(() => {
+      setDiceCube3DFace(c1, 1, Math.floor(Math.random() * 6) + 1);
+      setDiceCube3DFace(c2, 2, Math.floor(Math.random() * 6) + 1);
+    }, 340);
+  }
+
+  function stopDiceLoop() {
+    if (diceRollTimer) {
+      clearInterval(diceRollTimer);
+      diceRollTimer = null;
+    }
+  }
+
+  function initRealLoadingBar() {
     const loadingArea = document.getElementById("loadingArea");
     const detailsArea = document.getElementById("charDetails");
-    stopLoadingBar();
-    currentProgress = 12;
     setMainControlsVisible(false);
     isCompareOpen = false;
     updateCompareToggleButton();
     detailsArea.innerHTML = "";
 
+    currentPct = 0;
+    targetPct = 0;
+
     loadingArea.innerHTML = `
-      <div id="loadingPanel" class="loading-panel">
-        <div class="loading-top">
-          <span id="loadingStatusText">Loading</span>
-          <span id="loadingPercentText" class="loading-percent">12%</span>
+      <div id="loadingBox" class="loading-card">
+        <div class="loader-ring-wrap">
+          <svg id="loaderRingSvg" class="loader-ring-svg" viewBox="0 0 184 184" aria-hidden="true">
+            <defs>
+              <linearGradient id="pendantRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#54b4c7" />
+                <stop offset="65%" stop-color="#3897ab" />
+                <stop offset="100%" stop-color="#fde047" />
+              </linearGradient>
+            </defs>
+            <circle class="loader-track-circle" cx="92" cy="92" r="86" />
+            <circle id="loaderFillCircle" class="loader-fill-circle" cx="92" cy="92" r="86" />
+            <circle id="loaderShimmerCircle" class="loader-shimmer-circle" cx="92" cy="92" r="86" />
+          </svg>
+          <div class="loader-inner-core">
+            <div class="dice-pair-3d">
+              <div class="dice-scene-3d d1">
+                <div class="dice-drop-3d">
+                  <div id="diceCube1" class="dice-cube-3d" aria-hidden="true"></div>
+                </div>
+              </div>
+              <div class="dice-scene-3d d2">
+                <div class="dice-drop-3d">
+                  <div id="diceCube2" class="dice-cube-3d" aria-hidden="true"></div>
+                </div>
+              </div>
+            </div>
+            <div id="loadingPct" class="loading-pct-center">0%</div>
+          </div>
         </div>
-        <div class="loading-track">
-          <div id="loadingFillBar" class="loading-fill" style="width: 12%;"></div>
-        </div>
+        <div id="loadingStatusText" class="loading-caption">กำลังโหลดฐานข้อมูลตัวละคร...</div>
       </div>
     `;
 
-    loadingTimer = setInterval(() => {
-      if (currentProgress < 90) {
-        const step = currentProgress < 50 ? 7 : currentProgress < 75 ? 4 : 2;
-        currentProgress = Math.min(90, currentProgress + step);
-        updateLoadingBarVisual(currentProgress, "Loading", false);
-      }
-    }, 220);
+    startLoaderLoop();
+    startDiceLoop();
   }
 
-  function updateLoadingBarVisual(pct, statusText, isFull) {
-    const fill = document.getElementById("loadingFillBar");
-    const pctText = document.getElementById("loadingPercentText");
+  function updateRealLoadingBar(pct, statusText) {
+    targetPct = Math.max(targetPct, Math.max(0, Math.min(100, Number(pct) || 0)));
     const labelText = document.getElementById("loadingStatusText");
-    if (!fill || !pctText || !labelText) return;
-
-    const clamped = Math.max(0, Math.min(100, Math.round(pct)));
-    fill.style.width = `${clamped}%`;
-    pctText.textContent = `${clamped}%`;
-    if (statusText) labelText.textContent = statusText;
-    if (isFull) {
-      fill.classList.add("full");
+    if (statusText && labelText) {
+      labelText.textContent = statusText;
     }
   }
 
-  function finishLoadingBarAndShowControls() {
-    stopLoadingBar();
+  function finishRealLoadingBar() {
     const loadingArea = document.getElementById("loadingArea");
-    const panel = document.getElementById("loadingPanel");
+    const panel = document.getElementById("loadingBox");
 
     if (!panel) {
+      stopLoaderLoop();
+      stopDiceLoop();
       loadingArea.innerHTML = "";
       setMainControlsVisible(true);
       return Promise.resolve();
     }
 
-    currentProgress = 100;
-    updateLoadingBarVisual(100, "Loading", true);
+    updateRealLoadingBar(100, "โหลดข้อมูลสำเร็จ");
 
     return new Promise(resolve => {
-      setTimeout(() => {
-        panel.classList.add("done");
-        setTimeout(() => {
-          loadingArea.innerHTML = "";
-          setMainControlsVisible(true);
-          resolve();
-        }, 220);
-      }, 280);
+      const waitFull100 = setInterval(() => {
+        if (currentPct >= 99) {
+          clearInterval(waitFull100);
+          currentPct = 100;
+          paintLoaderFrame(100, performance.now());
+          setTimeout(() => {
+            stopLoaderLoop();
+            stopDiceLoop();
+            panel.classList.add("done");
+            setTimeout(() => {
+              loadingArea.innerHTML = "";
+              setMainControlsVisible(true);
+              resolve();
+            }, 200);
+          }, 260);
+        }
+      }, 30);
     });
   }
 
-  function stopLoadingBar() {
-    if (loadingTimer) {
-      clearInterval(loadingTimer);
-      loadingTimer = null;
+  function formatByteSize(bytes) {
+    if (!bytes || bytes <= 0) return "0 B";
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
+  async function fetchJsonWithRealProgress(url) {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} (${response.statusText || "Error"})`);
     }
+
+    const contentLengthHeader = response.headers.get("Content-Length");
+    const totalBytes = contentLengthHeader ? parseInt(contentLengthHeader, 10) : 0;
+
+    if (!response.body || typeof response.body.getReader !== "function") {
+      updateRealLoadingBar(50, "กำลังอ่านข้อมูล...");
+      const text = await response.text();
+      updateRealLoadingBar(100, "กำลังประมวลผลข้อมูล...");
+      return JSON.parse(text);
+    }
+
+    const reader = response.body.getReader();
+    const chunks = [];
+    let receivedBytes = 0;
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value) {
+        chunks.push(value);
+        receivedBytes += value.byteLength;
+
+        if (totalBytes > 0) {
+          const exactPercent = (receivedBytes / totalBytes) * 100;
+          updateRealLoadingBar(
+            exactPercent,
+            `กำลังดาวน์โหลดข้อมูล (${formatByteSize(receivedBytes)} / ${formatByteSize(totalBytes)})`
+          );
+        } else {
+          const dynamicRatio = (receivedBytes / (receivedBytes + 65536)) * 100;
+          updateRealLoadingBar(
+            dynamicRatio,
+            `กำลังรับข้อมูลจริง (${formatByteSize(receivedBytes)})...`
+          );
+        }
+      }
+    }
+
+    updateRealLoadingBar(100, "กำลังประมวลผลข้อมูล...");
+
+    const merged = new Uint8Array(receivedBytes);
+    let offset = 0;
+    for (const chunk of chunks) {
+      merged.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+
+    const decodedText = new TextDecoder("utf-8").decode(merged);
+    return JSON.parse(decodedText);
   }
 
   function getVariantData(character, variantKey) {
@@ -1780,7 +2107,6 @@
     return character.costumes;
   }
 
-  // สร้างลำดับ URL รูปจากเลขลำดับต่ำสุดไปสูงขึ้น (เช่น 01 -> 02 -> 03 หรือ evo -> legend -> mystic)
   function getLowestNumberCandidateImages(character) {
     const candidates = [];
     const seen = new Set();
@@ -2726,6 +3052,8 @@
       const callbackName = "handleCharJsonp_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
       const script = document.createElement("script");
 
+      updateRealLoadingBar(35, "กำลังโหลดผ่านช่องทางสำรอง...");
+
       const timer = setTimeout(() => {
         cleanup();
         reject(new Error("หมดเวลาในการเชื่อมต่อ Web App"));
@@ -2741,6 +3069,7 @@
 
       window[callbackName] = function (data) {
         cleanup();
+        updateRealLoadingBar(100, "ได้รับข้อมูลครบถ้วน");
         resolve(data);
       };
 
@@ -2760,15 +3089,13 @@
     const loadingArea = document.getElementById("loadingArea");
     const container = document.getElementById("charDetails");
 
-    startLoadingBar();
+    initRealLoadingBar();
 
     try {
       let json = null;
 
       try {
-        const response = await fetch(WEB_APP_URL);
-        const rawText = await response.text();
-        json = JSON.parse(rawText);
+        json = await fetchJsonWithRealProgress(WEB_APP_URL);
       } catch (fetchErr) {
         json = await fetchJsonp(WEB_APP_URL);
       }
@@ -2782,14 +3109,15 @@
       selectedCompareIds[1] = "";
       selectedCompareIds[2] = "";
 
-      await finishLoadingBarAndShowControls();
+      await finishRealLoadingBar();
       syncPickerUiState();
       syncComparePickerUiState(1);
       syncComparePickerUiState(2);
       renderSelectedCharacter();
       renderComparisonTable();
     } catch (error) {
-      stopLoadingBar();
+      stopLoaderLoop();
+      stopDiceLoop();
       loadingArea.innerHTML = "";
       setMainControlsVisible(false);
       container.innerHTML = `
