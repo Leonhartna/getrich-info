@@ -19,6 +19,7 @@
       --muted: #dbeafe;
       --border: rgba(255, 255, 255, 0.28);
       --accent: #3897ab;
+      --highlight: #fde047;
       --growth-bg: #284256;
       --growth-text: #fef08a;
       --costume-bg: #284256;
@@ -29,7 +30,6 @@
       --mystic-color: #7c3aed;
       --dark-color: #284256;
       --white-color: #0369a1;
-      --loader-color: rgb(253, 224, 71);
     }
 
     * {
@@ -82,8 +82,8 @@
 
     .back-btn:hover {
       background-color: var(--panel-dark);
-      border-color: #fde047;
-      color: #fde047;
+      border-color: var(--highlight);
+      color: var(--highlight);
     }
 
     .top-header h1 {
@@ -118,7 +118,7 @@
     }
 
     /* =========================================================
-       Loading: แถบสีหลัก RGB + แสงซ้อน Extend 0->100 แล้ว Fade หายวนใหม่ + ลูกเต๋า 3D 2 ลูก
+       Loading: วงแหวนสีไล่ระดับ #54b4c7 -> #fde047 + แสงขาววาบวิ่ง + ลูกเต๋า 3D + %
        ========================================================= */
     .loading-card {
       background-color: var(--panel-dark);
@@ -154,19 +154,18 @@
 
     .loader-track-circle {
       fill: none;
-      stroke: rgba(255, 255, 255, 0.11);
+      stroke: var(--panel-darker);
       stroke-width: 12;
     }
 
     .loader-fill-circle {
       fill: none;
-      stroke: var(--loader-color);
+      stroke: url(#pendantRingGrad);
       stroke-width: 12;
       stroke-linecap: round;
-      transition: stroke 0.08s linear;
     }
 
-    .loader-extend-circle {
+    .loader-shimmer-circle {
       fill: none;
       stroke: rgba(255, 255, 255, 0.65);
       stroke-width: 12;
@@ -277,9 +276,10 @@
     .loading-pct-center {
       font-size: 1.15rem;
       font-weight: 800;
-      color: var(--loader-color);
+      color: var(--highlight);
       letter-spacing: 0.4px;
       line-height: 1.1;
+      font-variant-numeric: tabular-nums;
     }
 
     .loading-caption {
@@ -1257,9 +1257,16 @@
   <div id="loadingBox" class="loading-card">
     <div class="loader-ring-wrap">
       <svg id="loaderRingSvg" class="loader-ring-svg" viewBox="0 0 184 184" aria-hidden="true">
+        <defs>
+          <linearGradient id="pendantRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#54b4c7" />
+            <stop offset="65%" stop-color="#3897ab" />
+            <stop offset="100%" stop-color="#fde047" />
+          </linearGradient>
+        </defs>
         <circle class="loader-track-circle" cx="92" cy="92" r="86" />
         <circle id="loaderFillCircle" class="loader-fill-circle" cx="92" cy="92" r="86" />
-        <circle id="loaderExtendCircle" class="loader-extend-circle" cx="92" cy="92" r="86" />
+        <circle id="loaderShimmerCircle" class="loader-shimmer-circle" cx="92" cy="92" r="86" />
       </svg>
       <div class="loader-inner-core">
         <div class="dice-pair-3d">
@@ -1400,15 +1407,6 @@
   const LOADER_RING_RADIUS = 86;
   const LOADER_RING_CIRCUMFERENCE = 2 * Math.PI * LOADER_RING_RADIUS;
 
-  const LOADER_COLORS = [
-    [253, 224, 71],  // เหลือง
-    [56, 189, 248],  // ฟ้า
-    [167, 139, 250], // ม่วง
-    [74, 222, 128],  // เขียว
-    [251, 113, 133], // ชมพูแดง
-    [251, 146, 60]   // ส้ม
-  ];
-
   const DICE_FACES = {
     1: [4],
     2: [2, 6],
@@ -1432,7 +1430,7 @@
   let mysticStep = 0;
   let diceRollTimer = null;
   let loaderRafId = null;
-  let colorCycleStart = 0;
+  let shimmerStart = 0;
   let currentPct = 0;
   let targetPct = 0;
   let diceSpinTurns = {
@@ -1454,48 +1452,21 @@
     ]
   };
 
-  function lerpChannel(a, b, t) {
-    return Math.round(a + (b - a) * t);
-  }
-
   function smoothEase(t) {
     return t * t * (3 - 2 * t);
-  }
-
-  function getSmoothCycleColor(now) {
-    const segmentDurationMs = 1150;
-    const totalSegments = LOADER_COLORS.length;
-    const elapsed = Math.max(0, now - colorCycleStart);
-    const totalCycleMs = segmentDurationMs * totalSegments;
-    const cyclePos = (elapsed % totalCycleMs) / segmentDurationMs;
-    const segIdx = Math.floor(cyclePos) % totalSegments;
-    const nextIdx = (segIdx + 1) % totalSegments;
-    const easedT = smoothEase(cyclePos - Math.floor(cyclePos));
-
-    const c1 = LOADER_COLORS[segIdx];
-    const c2 = LOADER_COLORS[nextIdx];
-    const r = lerpChannel(c1[0], c2[0], easedT);
-    const g = lerpChannel(c1[1], c2[1], easedT);
-    const b = lerpChannel(c1[2], c2[2], easedT);
-
-    return { r, g, b, css: `rgb(${r}, ${g}, ${b})` };
   }
 
   function paintLoaderFrame(pctValue, now) {
     try {
       const clampedPct = Math.max(0, Math.min(100, Number(pctValue) || 0));
       const activeLen = (clampedPct / 100) * LOADER_RING_CIRCUMFERENCE;
-      const { css } = getSmoothCycleColor(now);
-
-      document.documentElement.style.setProperty("--loader-color", css);
 
       const pctText = document.getElementById("loadingPct");
       if (pctText) pctText.textContent = `${Math.round(clampedPct)}%`;
 
       const fillEl = document.getElementById("loaderFillCircle");
-      const extendEl = document.getElementById("loaderExtendCircle");
+      const shimmerEl = document.getElementById("loaderShimmerCircle");
 
-      // 1. แถบสีหลัก RGB ตาม % จริง (0% -> 100%)
       if (fillEl) {
         if (activeLen <= 0.2) {
           fillEl.style.opacity = "0";
@@ -1508,34 +1479,22 @@
         }
       }
 
-      // 2. แสงซ้อนวิ่งลักษณะ Extend จาก 0 -> 100 ทับแบบ stable แล้ว fade หายวนใหม่
-      if (extendEl) {
-        const loopDurationMs = 1100;
-        const cyclePhase = ((now - colorCycleStart) % loopDurationMs + loopDurationMs) % loopDurationMs / loopDurationMs;
-
-        // ช่วง 0.00 -> 0.72: ยืด (extend) ความยาวจาก 0 ไปถึงเต็มวง 100% แบบ stable
-        // ช่วง 0.72 -> 1.00: คงความยาวเต็มวงไว้แล้วค่อยๆ fade หายไป
-        let extendRatio = 1;
-        let alpha = 0.62;
-
-        if (cyclePhase < 0.72) {
-          const gProgress = smoothEase(cyclePhase / 0.72);
-          extendRatio = gProgress;
-          alpha = 0.62;
+      // แสงขาววาบวิ่งตามหลอดวงแหวนที่โหลดแล้ว (shimmerSweep แบบวงกลม)
+      if (shimmerEl) {
+        if (activeLen <= 4) {
+          shimmerEl.style.opacity = "0";
+          shimmerEl.setAttribute("stroke-dasharray", `0 ${LOADER_RING_CIRCUMFERENCE}`);
         } else {
-          const fProgress = (cyclePhase - 0.72) / 0.28;
-          extendRatio = 1;
-          alpha = 0.62 * (1 - smoothEase(fProgress));
-        }
+          const sweepDurationMs = 1150;
+          const phase = ((now - shimmerStart) % sweepDurationMs + sweepDurationMs) % sweepDurationMs / sweepDurationMs;
+          const pulse = Math.sin(phase * Math.PI);
+          const beamLen = Math.min(activeLen * 0.42, Math.max(18, LOADER_RING_CIRCUMFERENCE * 0.14));
+          const travelRange = Math.max(1, activeLen - beamLen);
+          const headPos = phase * travelRange;
 
-        const extendLen = extendRatio * LOADER_RING_CIRCUMFERENCE;
-        if (extendLen <= 0.4 || alpha <= 0.01) {
-          extendEl.style.opacity = "0";
-          extendEl.setAttribute("stroke-dasharray", `0 ${LOADER_RING_CIRCUMFERENCE}`);
-        } else {
-          extendEl.style.opacity = String(alpha.toFixed(3));
-          extendEl.setAttribute("stroke-dasharray", `${extendLen} ${LOADER_RING_CIRCUMFERENCE}`);
-          extendEl.setAttribute("stroke-dashoffset", "0");
+          shimmerEl.style.opacity = String((0.12 + 0.55 * smoothEase(pulse)).toFixed(3));
+          shimmerEl.setAttribute("stroke-dasharray", `${beamLen} ${LOADER_RING_CIRCUMFERENCE}`);
+          shimmerEl.setAttribute("stroke-dashoffset", String(-headPos));
         }
       }
     } catch (_) {}
@@ -1543,13 +1502,13 @@
 
   function startLoaderLoop() {
     stopLoaderLoop();
-    colorCycleStart = performance.now();
-    paintLoaderFrame(currentPct, colorCycleStart);
+    shimmerStart = performance.now();
+    paintLoaderFrame(currentPct, shimmerStart);
 
     function frame(now) {
       const diff = targetPct - currentPct;
       if (Math.abs(diff) > 0.15) {
-        currentPct += diff * 0.32;
+        currentPct += diff * 0.25;
       } else {
         currentPct = targetPct;
       }
@@ -1734,15 +1693,16 @@
 
   async function initData() {
     currentPct = 0;
-    targetPct = 10;
+    targetPct = 12;
     startLoaderLoop();
     startDiceLoop();
 
     const creepTimer = setInterval(() => {
-      if (targetPct < 35) {
-        setRealProgress(targetPct + 5);
+      if (targetPct < 90) {
+        const step = targetPct < 50 ? 7 : targetPct < 75 ? 4 : 2;
+        setRealProgress(Math.min(90, targetPct + step));
       }
-    }, 180);
+    }, 220);
 
     let completedSources = 0;
     const totalSources = 2;
@@ -1762,7 +1722,7 @@
     try {
       const [chars, pendants] = await Promise.all([loadChars, loadPendants]);
       clearInterval(creepTimer);
-      setRealProgress(85);
+      setRealProgress(88);
 
       charDatabase = chars;
       pendantDatabase = pendants;
@@ -1781,7 +1741,7 @@
             stopDiceLoop();
             document.getElementById("loadingBox").classList.add("is-hidden");
             document.getElementById("partPicker").classList.remove("is-hidden");
-          }, 220);
+          }, 280);
         }
       }, 30);
     } catch (err) {
