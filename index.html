@@ -3964,13 +3964,23 @@
     }
   }
 
-  function drawPillBadge(ctx, text, cx, cy, bgColor, borderColor, textColor, fontSize = 16) {
+  function measurePillBadgeWidth(ctx, text, fontSize = 16, minWidth = 58) {
+    ctx.save();
+    ctx.font = `700 ${fontSize}px 'Segoe UI', Tahoma, sans-serif`;
+    const label = String(text || "-");
+    const padX = 12;
+    const pillW = Math.max(minWidth, ctx.measureText(label).width + padX * 2);
+    ctx.restore();
+    return pillW;
+  }
+
+  function drawPillBadge(ctx, text, cx, cy, bgColor, borderColor, textColor, fontSize = 16, minWidth = 58) {
     ctx.save();
     ctx.font = `700 ${fontSize}px 'Segoe UI', Tahoma, sans-serif`;
     const label = String(text || "-");
     const padX = 12;
     const textW = ctx.measureText(label).width;
-    const pillW = Math.max(58, textW + padX * 2);
+    const pillW = Math.max(minWidth, textW + padX * 2);
     const pillH = fontSize + 14;
     const x = cx - pillW / 2;
     const y = cy - pillH / 2;
@@ -3987,6 +3997,7 @@
     ctx.textBaseline = "middle";
     ctx.fillText(label, cx, cy + 0.5);
     ctx.restore();
+    return pillW;
   }
 
   function setExportDownloadButtonsDisabled(disabled) {
@@ -4071,15 +4082,15 @@
     const mCtx = measureCanvas.getContext("2d");
 
     const colZoneW = 186;
-    const colPctW = 114;
-    const colGrowthW = 114;
+    const colPctW = 116;
+    const colGrowthW = 116;
     const colDescW = contentW - colZoneW - colPctW - colGrowthW;
     const lineHeight = 25;
 
     const preparedZones = zones.map(z => {
       const preparedSkills = z.skills.map(sk => {
         mCtx.font = "600 18px 'Segoe UI', Tahoma, sans-serif";
-        const descLines = wrapCanvasTextLines(mCtx, sk.desc, colDescW - 22);
+        const descLines = wrapCanvasTextLines(mCtx, sk.desc, colDescW - 24);
         const rowH = Math.max(54, descLines.length * lineHeight + 20);
         const pctRaw = String(sk.percent || "ไม่ระบุเปอร์เซ็นต์");
         const growthInfo = formatGrowthValue(sk.growth);
@@ -4097,8 +4108,8 @@
     });
 
     const headerBannerH = 74;
-    const charBoxH = 156;
-    const pendantGridH = 216;
+    const charBoxH = 158;
+    const pendantGridH = 222;
     const skillsHeaderH = 54;
     const tableHeadH = 44;
     const skillsBodyH = preparedZones.reduce((sum, z) => sum + z.totalH, 0);
@@ -4118,6 +4129,8 @@
     canvas.height = Math.round(canvasH * exportScale);
     const ctx = canvas.getContext("2d");
     ctx.scale(exportScale, exportScale);
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
 
     ctx.fillStyle = "#54b4c7";
     ctx.fillRect(0, 0, canvasW, canvasH);
@@ -4161,9 +4174,10 @@
     ctx.strokeStyle = "rgba(255,255,255,0.28)";
     ctx.stroke();
 
-    drawImageContain(ctx, charImg, contentX + 18, curY + 18, 120, 120, "ตัวละคร");
+    drawImageContain(ctx, charImg, contentX + 18, curY + 19, 120, 120, "ตัวละคร");
 
     const charTextX = contentX + 158;
+    const charMaxTextW = contentW - 180;
     const charNameText = charObj ? charObj.name : "ยังไม่ได้เลือกตัวละคร";
     const tierLabel = charObj ? getCharVariantLabelForStep(setState.character.tier, setMysticStep) : "";
     const costumes = charObj && Array.isArray(charObj.costumes) ? charObj.costumes : [];
@@ -4176,26 +4190,27 @@
     ctx.font = "800 28px 'Segoe UI', Tahoma, sans-serif";
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
-    ctx.fillText(charNameText, charTextX, curY + 24);
+    const charNameLines = wrapCanvasTextLines(ctx, charNameText, charMaxTextW).slice(0, 1);
+    ctx.fillText(charNameLines[0], charTextX, curY + 22);
 
+    let badgeCursorX = charTextX;
     if (tierLabel) {
-      drawPillBadge(ctx, tierLabel, charTextX + 54, curY + 84, "#287485", "#fde047", "#fde047", 16);
+      const tierW = measurePillBadgeWidth(ctx, tierLabel, 16, 76);
+      drawPillBadge(ctx, tierLabel, badgeCursorX + tierW / 2, curY + 82, "#287485", "#fde047", "#fde047", 16, 76);
+      badgeCursorX += tierW + 10;
     }
     if (selectedCostume) {
-      drawPillBadge(
-        ctx,
-        `คอสตูม: ${selectedCostume.costumeName}`,
-        charTextX + 240,
-        curY + 84,
-        "rgba(15,23,42,0.42)",
-        "rgba(253,224,71,0.7)",
-        "#fef08a",
-        15
-      );
+      const cosLabel = `คอสตูม: ${selectedCostume.costumeName}`;
+      const cosW = measurePillBadgeWidth(ctx, cosLabel, 15, 96);
+      if (badgeCursorX + cosW <= contentX + contentW - 20) {
+        drawPillBadge(ctx, cosLabel, badgeCursorX + cosW / 2, curY + 82, "rgba(15,23,42,0.42)", "rgba(253,224,71,0.7)", "#fef08a", 15, 96);
+      }
     }
 
     ctx.fillStyle = "#e0f4f8";
     ctx.font = "600 16px 'Segoe UI', Tahoma, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
     ctx.fillText("จัดเซ็ตตัวละครและจี้เครื่องราง 4 ช่อง", charTextX, curY + 118);
 
     curY += charBoxH + 16;
@@ -4217,23 +4232,26 @@
       ctx.strokeStyle = "rgba(255,255,255,0.28)";
       ctx.stroke();
 
-      drawImageContain(ctx, pendantImgs[idx], px + 14, py + 14, 72, 72, `จี้ ${p.slotIndex}`);
+      drawImageContain(ctx, pendantImgs[idx], px + 14, py + (pCardH - 72) / 2, 72, 72, `จี้ ${p.slotIndex}`);
 
       ctx.fillStyle = "#fde047";
       ctx.font = "700 16px 'Segoe UI', Tahoma, sans-serif";
       ctx.textAlign = "left";
-      ctx.textBaseline = "top";
-      ctx.fillText(`จี้ที่ ${p.slotIndex}`, px + 100, py + 16);
+      ctx.textBaseline = "middle";
+      ctx.fillText(`จี้ที่ ${p.slotIndex}`, px + 100, py + 24);
 
       if (p.pObj) {
-        drawPillBadge(ctx, p.variantLabel, px + pCardW - 58, py + 24, "#216170", "rgba(255,255,255,0.35)", "#ffffff", 13);
+        const varW = measurePillBadgeWidth(ctx, p.variantLabel, 13, 66);
+        drawPillBadge(ctx, p.variantLabel, px + pCardW - 14 - varW / 2, py + 24, "#216170", "rgba(255,255,255,0.35)", "#ffffff", 13, 66);
       }
 
       ctx.fillStyle = "#ffffff";
-      ctx.font = "700 20px 'Segoe UI', Tahoma, sans-serif";
+      ctx.font = "700 19px 'Segoe UI', Tahoma, sans-serif";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
       const nameLines = wrapCanvasTextLines(ctx, p.name, pCardW - 118).slice(0, 2);
       nameLines.forEach((line, lIdx) => {
-        ctx.fillText(line, px + 100, py + 44 + lIdx * 23);
+        ctx.fillText(line, px + 100, py + 46 + lIdx * 23);
       });
     });
 
@@ -4257,11 +4275,13 @@
       ctx.textBaseline = "middle";
       ctx.fillText("สกิลทั้งหมดในเซ็ต", secX + 6, ty + 18);
 
-      drawPillBadge(ctx, `${totalSkills} สกิล`, secX + secW - 54, ty + 18, "#216170", "rgba(255,255,255,0.3)", "#fde047", 15);
+      const countLabel = `${totalSkills} สกิล`;
+      const countW = measurePillBadgeWidth(ctx, countLabel, 15, 76);
+      drawPillBadge(ctx, countLabel, secX + secW - 6 - countW / 2, ty + 18, "#216170", "rgba(255,255,255,0.3)", "#fde047", 15, 76);
       ty += 44;
 
       const cols = [
-        { x: secX, w: colZoneW, label: "กลุ่ม" },
+        { x: secX, w: colZoneW, label: "" },
         { x: secX + colZoneW, w: colDescW, label: "ความสามารถ" },
         { x: secX + colZoneW + colDescW, w: colPctW, label: "%" },
         { x: secX + colZoneW + colDescW + colPctW, w: colGrowthW, label: "เติบโต" }
@@ -4273,11 +4293,13 @@
         ctx.strokeStyle = "rgba(255,255,255,0.28)";
         ctx.lineWidth = 1.2;
         ctx.strokeRect(c.x, ty, c.w, tableHeadH);
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "700 17px 'Segoe UI', Tahoma, sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(c.label, c.x + c.w / 2, ty + tableHeadH / 2);
+        if (c.label) {
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "700 17px 'Segoe UI', Tahoma, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(c.label, c.x + c.w / 2, ty + tableHeadH / 2);
+        }
       });
       ty += tableHeadH;
 
@@ -4292,6 +4314,7 @@
           ctx.fillStyle = "#216170";
           ctx.fillRect(secX, ty, colZoneW, sk.rowH);
           ctx.strokeStyle = "rgba(255,255,255,0.28)";
+          ctx.lineWidth = 1.2;
           ctx.strokeRect(secX, ty, colZoneW, sk.rowH);
 
           ctx.fillStyle = rowBg;
@@ -4318,7 +4341,8 @@
             sk.isNoPct ? "rgba(40,66,86,0.75)" : "#287485",
             "rgba(255,255,255,0.3)",
             sk.isNoPct ? "#cbd5e1" : "#ffffff",
-            15
+            14,
+            64
           );
 
           ctx.fillStyle = rowBg;
@@ -4332,7 +4356,8 @@
             sk.isGrowthEmpty ? "rgba(40,66,86,0.75)" : "rgba(254,240,138,0.22)",
             sk.isGrowthEmpty ? "rgba(255,255,255,0.18)" : "rgba(254,240,138,0.55)",
             sk.isGrowthEmpty ? "#cbd5e1" : "#fef08a",
-            15
+            14,
+            64
           );
 
           ty += sk.rowH;
@@ -4341,38 +4366,76 @@
         const zoneEndY = ty;
         const zoneH = zoneEndY - zoneStartY;
         const zoneImg = zoneImgMap.get(z.imgUrl) || null;
-        const blockCenterY = zoneStartY + Math.min(zoneH / 2, 130);
 
-        drawImageContain(ctx, zoneImg, secX + (colZoneW - 68) / 2, blockCenterY - 82, 68, 68, z.fallbackLabel);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(secX + 1, zoneStartY + 1, colZoneW - 2, Math.max(0, zoneH - 2));
+        ctx.clip();
+
+        ctx.fillStyle = "#216170";
+        ctx.fillRect(secX, zoneStartY, colZoneW, zoneH);
 
         ctx.textAlign = "center";
         ctx.textBaseline = "top";
         ctx.fillStyle = "#fde047";
         ctx.font = "700 14px 'Segoe UI', Tahoma, sans-serif";
         const zTitleLines = wrapCanvasTextLines(ctx, z.zoneTitle, colZoneW - 14);
-        let zy = blockCenterY - 6;
+
+        ctx.fillStyle = "#f1f5f9";
+        ctx.font = "600 14px 'Segoe UI', Tahoma, sans-serif";
+        const zNameLines = wrapCanvasTextLines(ctx, z.itemName, colZoneW - 14);
+
+        const zCosLines = z.costumeName
+          ? (ctx.font = "600 13px 'Segoe UI', Tahoma, sans-serif", wrapCanvasTextLines(ctx, `คอส: ${z.costumeName}`, colZoneW - 14))
+          : [];
+
+        const imgSize = 64;
+        const blockH =
+          imgSize +
+          8 +
+          zTitleLines.length * 18 +
+          2 +
+          zNameLines.length * 18 +
+          (zCosLines.length > 0 ? 2 + zCosLines.length * 17 : 0);
+
+        const topClamp = zoneStartY + 10;
+        const bottomClamp = zoneEndY - blockH - 10;
+        const blockTop = bottomClamp > topClamp
+          ? zoneStartY + (zoneH - blockH) / 2
+          : topClamp;
+
+        drawImageContain(ctx, zoneImg, secX + (colZoneW - imgSize) / 2, blockTop, imgSize, imgSize, z.fallbackLabel);
+
+        let zy = blockTop + imgSize + 8;
+        ctx.fillStyle = "#fde047";
+        ctx.font = "700 14px 'Segoe UI', Tahoma, sans-serif";
         zTitleLines.forEach(line => {
           ctx.fillText(line, secX + colZoneW / 2, zy);
           zy += 18;
         });
 
+        zy += 2;
         ctx.fillStyle = "#f1f5f9";
         ctx.font = "600 14px 'Segoe UI', Tahoma, sans-serif";
-        const zNameLines = wrapCanvasTextLines(ctx, z.itemName, colZoneW - 14);
         zNameLines.forEach(line => {
           ctx.fillText(line, secX + colZoneW / 2, zy);
           zy += 18;
         });
 
-        if (z.costumeName) {
+        if (zCosLines.length > 0) {
+          zy += 2;
           ctx.fillStyle = "#fef08a";
           ctx.font = "600 13px 'Segoe UI', Tahoma, sans-serif";
-          const zCosLines = wrapCanvasTextLines(ctx, `คอส: ${z.costumeName}`, colZoneW - 14);
           zCosLines.forEach(line => {
             ctx.fillText(line, secX + colZoneW / 2, zy);
             zy += 17;
           });
         }
+        ctx.restore();
+
+        ctx.strokeStyle = "rgba(255,255,255,0.28)";
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(secX, zoneStartY, colZoneW, zoneH);
       });
     }
 
