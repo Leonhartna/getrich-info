@@ -248,6 +248,13 @@
       margin-bottom: 16px;
     }
 
+    .brand-title-group {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .brand-title {
       margin: 0;
       font-size: 1.65rem;
@@ -258,6 +265,14 @@
 
     .brand-title span {
       color: var(--highlight);
+    }
+
+    .brand-version {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: rgba(224, 244, 248, 0.52);
+      letter-spacing: 0.04em;
+      user-select: none;
     }
 
     .tab-strip {
@@ -1633,7 +1648,6 @@
       background-color: var(--card-header);
     }
 
-    /* ป๊อปอัปพรีวิวและดาวน์โหลดรูปเซต */
     .export-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1803,7 +1817,6 @@
       }
     }
 
-    /* ลดความกว้างคอลัมน์ % และ เติบโต ในหน้าจัดเซ็ตโหมดแนวตั้ง / หน้าจอแคบ */
     @media (max-width: 700px), (orientation: portrait) and (max-width: 900px) {
       .combined-skill-table {
         table-layout: fixed;
@@ -1874,7 +1887,10 @@
 
   <header id="homeShell" class="home-shell no-tab-open is-hidden">
     <div class="brand-header">
-      <h1 class="brand-title">GetRich<span>•</span>info</h1>
+      <div class="brand-title-group">
+        <h1 class="brand-title">GetRich<span>•</span>info</h1>
+        <span class="brand-version" aria-label="เวอร์ชัน">V. 1.001</span>
+      </div>
     </div>
 
     <nav class="tab-strip" role="tablist" aria-label="หมวดข้อมูล GetRich•info">
@@ -2200,7 +2216,6 @@
   </section>
 </div>
 
-<!-- ป๊อปอัปแสดงตัวอย่างและดาวน์โหลดรูปเซต -->
 <div id="setExportModal" class="export-modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="ตัวอย่างรูปเซต">
   <div class="export-modal-card">
     <div class="export-modal-header">
@@ -2224,6 +2239,7 @@
 </div>
 
 <script>
+  const APP_VERSION = "V. 1.001";
   const CHAR_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyF9gONpT93rFZA6vIkyTpOvVQhN2cduwOVcWfpUVSC5SC2vkGkgDzJn8AqK6IuNAlm/exec";
   const PENDANT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycby4fmF9t573ywsirLCRnaQZZqUsPFxeSMX8oH2fhz9E6OtiIlC46LumfuRYLsxfTEOldw/exec";
 
@@ -3810,7 +3826,6 @@
     `;
   }
 
-  /* ================== สร้างรูปเซตแบบอิสระด้วย HTML5 Canvas ================== */
   function loadImageFromBlobUrl(blobUrl, timeoutMs = 6500) {
     return new Promise((resolve) => {
       const img = new Image();
@@ -4128,6 +4143,10 @@
     ctx.textBaseline = "middle";
     ctx.fillText("GetRich•info", contentX + 22, curY + headerBannerH / 2);
 
+    ctx.fillStyle = "rgba(224,244,248,0.62)";
+    ctx.font = "600 15px 'Segoe UI', Tahoma, sans-serif";
+    ctx.fillText(APP_VERSION, contentX + 216, curY + headerBannerH / 2 + 2);
+
     ctx.fillStyle = "#fde047";
     ctx.font = "700 21px 'Segoe UI', Tahoma, sans-serif";
     ctx.textAlign = "right";
@@ -4266,7 +4285,6 @@
       preparedZones.forEach(z => {
         const zoneStartY = ty;
 
-        // 1) วาดพื้นหลังและเส้นขอบของทุกแถวในโซนก่อน
         z.preparedSkills.forEach(sk => {
           const isAlt = (rowCounter++) % 2 === 1;
           const rowBg = isAlt ? "#2e8497" : "#43a1b5";
@@ -4320,7 +4338,6 @@
           ty += sk.rowH;
         });
 
-        // 2) วาดรูปและข้อความของคอลัมน์กลุ่มทับบนกรอบรวมของโซน (ไม่ให้แถวสกิลทับ)
         const zoneEndY = ty;
         const zoneH = zoneEndY - zoneStartY;
         const zoneImg = zoneImgMap.get(z.imgUrl) || null;
@@ -4368,7 +4385,7 @@
 
       body.innerHTML = `<img class="export-preview-img" src="${latestExportDataUrl}" alt="ตัวอย่างรูปเซต" />`;
       setExportDownloadButtonsDisabled(false);
-      note.textContent = `ขนาดภาพ: ${canvasW} × ${canvasH} px (ความยาวอิสระตามเซต • เลื่อนดูได้ในกรอบนี้)`;
+      note.textContent = `${APP_VERSION} • ขนาดภาพ: ${canvasW} × ${canvasH} px`;
     } catch (err) {
       latestExportDataUrl = "";
       setExportDownloadButtonsDisabled(true);
