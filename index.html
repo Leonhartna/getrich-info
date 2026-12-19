@@ -3,551 +3,4574 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GetRich•Info — สรุปเซ็ต & สกิลทั้งหมดในเซ็ต</title>
+  <title>GetRich•info</title>
   <style>
     :root {
-      --bg-outer: #2f5b6b;
-      --bg-card: #3b6f80;
-      --bg-panel: #457e90;
-      --bg-row: #356777;
-      --bg-row-alt: #3c7283;
-      --border-soft: rgba(182, 226, 238, 0.22);
-      --border-strong: rgba(196, 236, 246, 0.36);
-      --text-main: #f1fbff;
-      --text-muted: #b9dce7;
-      --accent-pill: rgba(20, 48, 59, 0.55);
-      --accent-green: #27a67b;
-      --accent-amber: #d49b27;
-      --radius-lg: 14px;
-      --radius-md: 10px;
-      --radius-sm: 6px;
+      --bg: #54b4c7;
+      --card: #3897ab;
+      --card-soft: #43a1b5;
+      --card-header: #2e8497;
+      --panel-dark: #287485;
+      --panel-darker: #216170;
+      --surface-soft: #2c6d7d;
+      --text: #ffffff;
+      --text-dark: #0f172a;
+      --muted: #e0f4f8;
+      --border: rgba(255, 255, 255, 0.28);
+      --highlight: #fde047;
+      --evo-color: #0284c7;
+      --legend-color: #b45309;
+      --mystic-color: #7c3aed;
+      --dark-color: #334155;
+      --white-color: #0284c7;
+      --costume-bg: rgba(15, 23, 42, 0.34);
+      --costume-border: rgba(253, 224, 71, 0.55);
+      --costume-text: #fef08a;
+      --growth-bg: rgba(254, 240, 138, 0.18);
+      --growth-text: #fef08a;
+      --match-bg: rgba(22, 163, 74, 0.36);
+      --match-border: rgba(134, 239, 172, 0.55);
+      --match-text: #dcfce7;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; }
 
     body {
-      font-family: "Noto Sans Thai", "Sarabun", system-ui, -apple-system, sans-serif;
-      background: linear-gradient(180deg, #274f5d 0%, #346677 100%);
-      color: var(--text-main);
-      padding: 16px;
+      margin: 0;
+      padding: 20px;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+
+    .app-container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    .loading-card {
+      background-color: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 20px;
       display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .loading-card.done {
+      opacity: 0;
+      transform: translateY(-4px);
+      pointer-events: none;
+    }
+
+    .loader-ring-wrap {
+      position: relative;
+      width: 184px;
+      height: 184px;
+      display: flex;
+      align-items: center;
       justify-content: center;
     }
 
-    /* Export / Capture Root: exact alignment, zero skew, crisp borders */
-    .export-shell {
+    .loader-ring-svg {
+      position: absolute;
+      inset: 0;
       width: 100%;
-      max-width: 760px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg);
-      padding: 14px;
+      height: 100%;
+      transform: rotate(-90deg);
+      overflow: visible;
+    }
+
+    .loader-track-circle {
+      fill: none;
+      stroke: var(--panel-darker);
+      stroke-width: 12;
+    }
+
+    .loader-fill-circle {
+      fill: none;
+      stroke: url(#hubRingGrad);
+      stroke-width: 12;
+      stroke-linecap: round;
+    }
+
+    .loader-shimmer-circle {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.65);
+      stroke-width: 12;
+      stroke-linecap: round;
+      pointer-events: none;
+    }
+
+    .loader-inner-core {
+      position: relative;
+      z-index: 2;
+      width: 152px;
+      height: 152px;
+      border-radius: 50%;
+      background-color: var(--panel-darker);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      transform: none;
-      box-shadow: 0 10px 28px rgba(10, 26, 33, 0.28);
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.38);
     }
 
-    /* Top Header */
-    .top-bar {
+    .dice-pair-3d {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      height: 62px;
+      width: 100%;
+    }
+
+    .dice-scene-3d {
+      width: 34px;
+      height: 50px;
+      perspective: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dice-drop-3d {
+      width: 28px;
+      height: 28px;
+      position: relative;
+      transform-style: preserve-3d;
+    }
+
+    .dice-scene-3d.d1 .dice-drop-3d {
+      animation: diceDrop3D 1.1s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+    }
+
+    .dice-scene-3d.d2 .dice-drop-3d {
+      animation: diceDrop3D 1.1s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s infinite;
+    }
+
+    .dice-cube-3d {
+      width: 28px;
+      height: 28px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .dice-face-3d {
+      position: absolute;
+      inset: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: linear-gradient(145deg, #ffffff, #e2e8f0);
+      border: 1px solid #cbd5e1;
+      box-shadow: inset 0 0 3px rgba(15, 23, 42, 0.18);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 3.5px;
+      place-items: center;
+      backface-visibility: hidden;
+    }
+
+    .dice-face-front  { transform: rotateY(0deg) translateZ(14px); }
+    .dice-face-back   { transform: rotateY(180deg) translateZ(14px); }
+    .dice-face-right  { transform: rotateY(90deg) translateZ(14px); }
+    .dice-face-left   { transform: rotateY(-90deg) translateZ(14px); }
+    .dice-face-top    { transform: rotateX(90deg) translateZ(14px); }
+    .dice-face-bottom { transform: rotateX(-90deg) translateZ(14px); }
+
+    .pip-3d {
+      width: 4.8px;
+      height: 4.8px;
+      border-radius: 50%;
+      background-color: #0f172a;
+      opacity: 0;
+    }
+
+    .pip-3d.red {
+      background-color: #dc2626;
+      width: 5.8px;
+      height: 5.8px;
+    }
+
+    .pip-3d.on {
+      opacity: 1;
+    }
+
+    .loading-pct-center {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--highlight);
+      letter-spacing: 0.4px;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @keyframes diceDrop3D {
+      0% { transform: translateY(-16px) scale(0.92); }
+      50% { transform: translateY(4px) scale(1.05, 0.9); }
+      68% { transform: translateY(-4px) scale(0.98, 1.03); }
+      84%, 100% { transform: translateY(2px) scale(1, 1); }
+    }
+
+    .home-shell {
+      background-color: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 16px 16px 0 0;
+      padding: 18px 20px 0 20px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.22);
+    }
+
+    .home-shell.no-tab-open {
+      border-radius: 16px;
+      padding-bottom: 18px;
+    }
+
+    .brand-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 14px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-soft);
-      border-radius: var(--radius-md);
+      gap: 12px;
+      margin-bottom: 16px;
     }
 
-    .brand {
-      display: flex;
+    .brand-title-group {
+      display: inline-flex;
       align-items: baseline;
       gap: 8px;
-      font-weight: 700;
-      font-size: 18px;
-    }
-
-    .brand small {
-      font-weight: 400;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .summary-pill {
-      background: var(--accent-pill);
-      border: 1px solid var(--border-soft);
-      border-radius: 999px;
-      padding: 4px 12px;
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    /* Character Hero */
-    .hero-card {
-      display: flex;
-      gap: 14px;
-      align-items: center;
-      padding: 14px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-soft);
-      border-radius: var(--radius-md);
-    }
-
-    .hero-avatar {
-      width: 76px;
-      height: 76px;
-      border-radius: var(--radius-sm);
-      object-fit: cover;
-      border: 1px solid var(--border-strong);
-      flex-shrink: 0;
-      background: #244754;
-    }
-
-    .hero-meta h1 {
-      font-size: 20px;
-      margin-bottom: 6px;
-    }
-
-    .badges {
-      display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 6px;
     }
 
-    .badge {
-      font-size: 12px;
-      padding: 2px 8px;
-      border-radius: var(--radius-sm);
-      background: var(--accent-pill);
-      border: 1px solid var(--border-soft);
+    .brand-title {
+      margin: 0;
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.3px;
     }
 
-    .hero-sub {
-      font-size: 12.5px;
-      color: var(--text-muted);
+    .brand-title span {
+      color: var(--highlight);
     }
 
-    /* Pendants Grid */
-    .pendants-grid {
+    .brand-version {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: rgba(224, 244, 248, 0.52);
+      letter-spacing: 0.04em;
+      user-select: none;
+    }
+
+    .tab-strip {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
+      align-items: end;
     }
 
-    .pendant-card {
+    .category-tab-btn {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--muted);
+      background-color: var(--panel-darker);
+      border: 1px solid var(--border);
+      border-radius: 12px 12px 0 0;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+      position: relative;
+    }
+
+    .home-shell.no-tab-open .category-tab-btn {
+      border-radius: 12px;
+      color: #ffffff;
+    }
+
+    .category-tab-btn:hover {
+      background-color: var(--card-header);
+      border-color: var(--highlight);
+      color: #ffffff;
+    }
+
+    .category-tab-btn.is-active {
+      background-color: var(--card);
+      color: var(--highlight);
+      border-color: var(--border);
+      border-bottom-color: var(--card);
+      margin-bottom: -1px;
+      padding-bottom: 13px;
+      z-index: 2;
+    }
+
+    .module-window {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 0 0 16px 16px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28);
+    }
+
+    .module-window-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .module-window-heading {
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 10px 12px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-soft);
-      border-radius: var(--radius-md);
+      flex-wrap: wrap;
     }
 
-    .pendant-thumb {
-      width: 48px;
-      height: 48px;
-      border-radius: var(--radius-sm);
-      object-fit: cover;
-      border: 1px solid var(--border-soft);
-      background: #244754;
+    .module-window-title {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .close-window-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background-color: var(--panel-darker);
+      color: #fca5a5;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .close-window-btn:hover {
+      background-color: #991b1b;
+      border-color: #fca5a5;
+      color: #ffffff;
+    }
+
+    .action-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--highlight);
+      background-color: var(--panel-darker);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.15s;
+    }
+
+    .action-pill-btn:hover:not(:disabled) {
+      background-color: var(--panel-dark);
+      border-color: var(--highlight);
+      color: #ffffff;
+    }
+
+    .action-pill-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .action-pill-btn.is-open {
+      background-color: #991b1b;
+      border-color: rgba(252, 165, 165, 0.65);
+      color: #ffffff;
+    }
+
+    .search-wrapper {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 12px;
+      font-size: 0.94rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background-color: var(--panel-darker);
+      color: #ffffff;
+      outline: none;
+    }
+
+    .search-input::placeholder {
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .search-input:focus {
+      border-color: var(--highlight);
+      box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.2);
+    }
+
+    .search-btn {
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background-color: var(--panel-darker);
+      color: var(--highlight);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.15s;
       flex-shrink: 0;
     }
 
-    .pendant-info {
-      min-width: 0;
-      flex: 1;
+    .search-btn:hover:not(:disabled) {
+      background-color: var(--panel-dark);
+      border-color: var(--highlight);
+      color: #ffffff;
     }
 
-    .pendant-top {
+    .suggestions-box {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: var(--panel-darker);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 8px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.45);
+      z-index: 50;
+      max-height: 250px;
+      overflow-y: auto;
+      display: none;
+    }
+
+    .suggestions-box.show {
+      display: block;
+    }
+
+    .suggestion-item {
+      padding: 9px 13px;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      color: var(--text-muted);
+      flex-direction: column;
+      gap: 2px;
     }
 
-    .pendant-name {
-      font-size: 14px;
+    .suggestion-item:last-child {
+      border-bottom: none;
+    }
+
+    .suggestion-item:hover {
+      background-color: var(--panel-dark);
+    }
+
+    .suggestion-name {
       font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--highlight);
+    }
+
+    .suggestion-sub {
+      font-size: 0.76rem;
+      color: #e2e8f0;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    /* All Skills Section — Aligned strictly with export-shell */
-    .skills-section {
+    .suggestion-empty {
+      padding: 12px 14px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .picker-wrapper {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .select-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .picker-trigger-btn {
       width: 100%;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-md);
+      min-height: 42px;
+      padding: 8px 14px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 9px;
+      background-color: #f1f5f9;
+      color: var(--text-dark);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: 0.15s;
+    }
+
+    .picker-trigger-btn:hover:not(:disabled) {
+      background-color: #ffffff;
+      border-color: var(--highlight);
+    }
+
+    .picker-trigger-btn.is-active {
+      border-color: var(--highlight);
+      box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.28);
+    }
+
+    .picker-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .picker-btn-thumb {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      object-fit: contain;
+      background-color: var(--panel-darker);
+      padding: 2px;
+      flex-shrink: 0;
+    }
+
+    .picker-btn-text {
+      white-space: nowrap;
       overflow: hidden;
-      transform: none;
+      text-overflow: ellipsis;
+    }
+
+    .picker-btn-caret {
+      font-size: 0.8rem;
+      color: var(--panel-darker);
+      flex-shrink: 0;
+      transition: transform 0.18s ease;
+    }
+
+    .picker-trigger-btn.is-active .picker-btn-caret {
+      transform: rotate(180deg);
+    }
+
+    .clear-btn {
+      width: 42px;
+      height: 42px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background-color: var(--panel-darker);
+      color: #fca5a5;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.15s;
+      flex-shrink: 0;
+    }
+
+    .clear-btn:hover:not(:disabled) {
+      background-color: #991b1b;
+      border-color: #fca5a5;
+      color: #ffffff;
+    }
+
+    .clear-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .picker-popup {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 320px;
+      width: 100%;
+      max-width: 560px;
+      z-index: 80;
+      background-color: var(--panel-darker);
+      border: 2px solid var(--highlight);
+      border-radius: 14px;
+      padding: 10px;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.65);
+      display: none;
+    }
+
+    .picker-popup.show {
+      display: block;
+    }
+
+    .popup-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 6px 8px 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--highlight);
+    }
+
+    .popup-close-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid var(--border);
+      color: #ffffff;
+      border-radius: 6px;
+      padding: 5px 11px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .popup-close-btn:hover {
+      background: #991b1b;
+      border-color: #fca5a5;
+    }
+
+    .popup-body {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .popup-list {
+      flex: 1;
+      min-width: 0;
+      height: 228px;
+      max-height: 228px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      scroll-behavior: smooth;
+      padding-right: 2px;
+    }
+
+    .popup-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .popup-list::-webkit-scrollbar-thumb {
+      background-color: rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
+    }
+
+    .popup-item {
+      height: 72px;
+      min-height: 72px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background-color: var(--panel-dark);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: 0.14s;
+      text-align: left;
+    }
+
+    .popup-item:hover {
+      background-color: var(--card-header);
+      border-color: var(--highlight);
+    }
+
+    .popup-item.is-selected {
+      background-color: rgba(253, 224, 71, 0.18);
+      border: 2px solid var(--highlight);
+    }
+
+    .popup-item-img-box {
+      width: 54px;
+      height: 54px;
+      border-radius: 10px;
+      background-color: var(--panel-darker);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      padding: 3px;
+    }
+
+    .popup-item-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .popup-item-no-img {
+      font-size: 0.65rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .popup-item-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .popup-item-name {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .popup-item.is-selected .popup-item-name {
+      color: var(--highlight);
+    }
+
+    .popup-scroll-controls {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      width: 44px;
+      flex-shrink: 0;
+    }
+
+    .popup-arrow-btn {
+      flex: 1;
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background-color: var(--panel-dark);
+      color: var(--highlight);
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.14s;
+      user-select: none;
+    }
+
+    .popup-arrow-btn:hover {
+      background-color: var(--card-header);
+      border-color: var(--highlight);
+      color: #ffffff;
+    }
+
+    .char-layout {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .char-top-partition {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .char-image-box {
+      display: flex;
+      justify-content: center;
+    }
+
+    .char-image-frame {
+      width: 240px;
+      height: 240px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background-color: var(--panel-darker);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 8px;
+    }
+
+    .char-image-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .image-placeholder {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    .char-meta-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .char-name-box {
+      display: inline-flex;
+      align-items: center;
+      padding: 9px 14px;
+      background-color: var(--panel-darker);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .char-title {
+      margin: 0;
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .costume-control-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .costume-select {
+      flex: 1;
+      min-width: 0;
+      padding: 7px 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      border: 1px solid var(--costume-border);
+      border-radius: 8px;
+      background-color: var(--costume-bg);
+      color: var(--costume-text);
+      cursor: pointer;
+    }
+
+    .costume-select:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      background-color: var(--panel-dark);
+      color: var(--muted);
+    }
+
+    .variant-tabs {
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .variant-btn {
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background-color: var(--panel-darker);
+      color: #ffffff;
+      cursor: pointer;
+      transition: 0.15s;
+      white-space: nowrap;
+    }
+
+    .variant-btn.active[data-variant="evo"],
+    .tier-btn.active[data-tier="evo"] {
+      background-color: var(--evo-color);
+      border-color: #bae6fd;
+      color: #fff;
+    }
+
+    .variant-btn.active[data-variant="legend"],
+    .tier-btn.active[data-tier="legend"] {
+      background-color: var(--legend-color);
+      border-color: #fde68a;
+      color: #fff;
+    }
+
+    .variant-btn.active[data-variant="mystic"],
+    .tier-btn.active[data-tier="mystic"] {
+      background-color: var(--mystic-color);
+      border-color: #ddd6fe;
+      color: #fff;
+    }
+
+    .variant-btn.active[data-variant="normal"] {
+      background-color: var(--panel-darker);
+      border-color: var(--highlight);
+      color: var(--highlight);
+    }
+
+    .variant-btn.active[data-variant="dark"] {
+      background-color: var(--dark-color);
+      border-color: #cbd5e1;
+      color: #ffffff;
+    }
+
+    .variant-btn.active[data-variant="white"] {
+      background-color: var(--white-color);
+      border-color: #bae6fd;
+      color: #ffffff;
+    }
+
+    .variant-btn:disabled,
+    .variant-btn.is-disabled {
+      background-color: #64748b;
+      border-color: rgba(203, 213, 225, 0.28);
+      color: #cbd5e1;
+      opacity: 0.55;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .variant-btn.no-data {
+      opacity: 0.45;
+    }
+
+    .costume-section {
+      margin-top: 18px;
+    }
+
+    .costume-heading {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background-color: var(--costume-bg);
+      border: 1px solid var(--costume-border);
+      color: var(--costume-text);
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin: 0 0 8px 0;
+    }
+
+    .detail-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      background-color: var(--panel-darker);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .detail-table th,
+    .detail-table td {
+      text-align: left;
+      padding: 10px 9px;
+      border: 1px solid var(--border);
+      line-height: 1.45;
+      font-size: 0.9rem;
+      color: #ffffff;
+    }
+
+    .detail-table th {
+      background-color: var(--panel-dark);
+      font-weight: 700;
+      font-size: 0.86rem;
+    }
+
+    .detail-table tbody tr td {
+      background-color: var(--card-soft);
+    }
+
+    .detail-table tbody tr:nth-child(even) td {
+      background-color: var(--card-header);
+    }
+
+    .col-slot { width: 48px; text-align: center !important; }
+    .col-percent { width: 90px; text-align: center !important; }
+    .col-growth { width: 92px; text-align: center !important; }
+
+    .percent-badge {
+      display: inline-block;
+      background-color: var(--panel-dark);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+
+    .percent-none {
+      background-color: rgba(40, 66, 86, 0.55);
+      color: #cbd5e1;
+    }
+
+    .growth-badge {
+      display: inline-block;
+      background-color: var(--growth-bg);
+      border: 1px solid rgba(254, 240, 138, 0.45);
+      color: var(--growth-text);
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+
+    .growth-empty {
+      background-color: rgba(40, 66, 86, 0.55);
+      border-color: transparent;
+      color: #cbd5e1;
+    }
+
+    .empty-variant-box {
+      margin-top: 12px;
+      padding: 16px;
+      border-radius: 10px;
+      background-color: var(--panel-darker);
+      border: 1px dashed var(--border);
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.9rem;
+    }
+
+    .pendant-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background-color: var(--card-soft);
+    }
+
+    .pendant-showcase {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pendant-thumb-box {
+      width: 74px;
+      height: 74px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: var(--panel-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 4px;
+      flex-shrink: 0;
+    }
+
+    .pendant-thumb-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .pendant-name-box {
+      display: inline-flex;
+      align-items: center;
+      padding: 9px 14px;
+      background-color: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .pendant-title {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .compare-box {
+      margin-top: 18px;
+      background-color: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .compare-box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .compare-box-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .compare-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--highlight);
+      background-color: var(--panel-darker);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .control-card {
+      background-color: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .slot-label {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--highlight);
+      background-color: var(--panel-dark);
+      border: 1px solid var(--border);
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .table-card {
+      background-color: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+
+    .compare-table {
+      width: 100%;
+      min-width: 680px;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .compare-table th,
+    .compare-table td {
+      padding: 8px 7px;
+      border: 1px solid var(--border);
+      vertical-align: middle;
+      line-height: 1.42;
+      font-size: 0.84rem;
+      color: #ffffff;
+      word-wrap: break-word;
+    }
+
+    .compare-table th.item-head {
+      background-color: var(--panel-darker);
+      text-align: center;
+      padding: 10px 8px;
+    }
+
+    .compare-table th.item-head.slot-1 {
+      border-right: 2px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .head-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .head-title {
+      color: var(--highlight);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .head-thumb {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      border-radius: 8px;
+      background-color: var(--panel-dark);
+      border: 1px solid var(--border);
+      padding: 3px;
+    }
+
+    .head-thumb-placeholder {
+      width: 56px;
+      height: 56px;
+      border-radius: 8px;
+      background-color: var(--panel-dark);
+      border: 1px dashed var(--border);
+      color: var(--muted);
+      font-size: 0.68rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .compare-table th.sub-col-head {
+      background-color: var(--surface-soft);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .compare-table th.sub-col-head.col-skill {
+      text-align: left;
+      padding-left: 8px;
+    }
+
+    .compare-table th.sub-col-head.slot-1-end,
+    .compare-table td.slot-1-end {
+      border-right: 2px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .compare-table tr.matched-row td {
+      background-color: var(--match-bg);
+    }
+
+    .compare-table tr.diff-section-row td {
+      background-color: var(--panel-darker);
+      color: var(--highlight);
+      font-weight: 700;
+      text-align: center;
+      padding: 7px;
+    }
+
+    .matched-row .percent-badge {
+      background-color: rgba(22, 101, 52, 0.75);
+      color: var(--match-text);
+      border: 1px solid var(--match-border);
+    }
+
+    .empty-cell-dash {
+      color: rgba(255, 255, 255, 0.45);
+      text-align: center;
+      display: block;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 22px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .part-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .part-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #ffffff;
+      background-color: var(--panel-dark);
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .reset-btn {
+      width: 32px;
+      height: 32px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background-color: var(--panel-darker);
+      color: #fca5a5;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .reset-btn:hover {
+      background-color: #991b1b;
+      color: #ffffff;
+    }
+
+    .char-picker-box {
+      display: grid;
+      grid-template-columns: 120px minmax(0, 1fr);
+      gap: 14px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background-color: var(--card-soft);
+      margin-bottom: 16px;
+    }
+
+    .char-thumb-frame {
+      width: 120px;
+      height: 120px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background-color: var(--panel-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 6px;
+    }
+
+    .char-thumb-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .empty-thumb {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .char-controls-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .char-sub-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tier-group {
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tier-btn {
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background-color: var(--panel-dark);
+      color: #ffffff;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tier-btn:disabled,
+    .tier-btn.is-disabled {
+      background-color: #64748b;
+      border-color: rgba(203, 213, 225, 0.28);
+      color: #cbd5e1;
+      opacity: 0.55;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .costume-picker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 200px;
+      max-width: 340px;
+    }
+
+    .pendants-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .pendant-slot-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background-color: var(--card-soft);
+      display: grid;
+      grid-template-columns: 74px minmax(0, 1fr);
+      gap: 12px;
+      align-items: start;
+    }
+
+    .pendant-slot-thumb {
+      width: 74px;
+      height: 74px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: var(--panel-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 4px;
+    }
+
+    .pendant-slot-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .pendant-slot-body {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .slot-badge-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .slot-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .pendant-var-group {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .pvar-btn {
+      padding: 4px 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background-color: var(--panel-dark);
+      color: #ffffff;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .pvar-btn.active[data-pvar="normal"] {
+      background-color: var(--panel-darker);
+      border-color: var(--highlight);
+      color: var(--highlight);
+    }
+
+    .pvar-btn.active[data-pvar="dark"] {
+      background-color: var(--dark-color);
+      border-color: #cbd5e1;
+      color: #fff;
+    }
+
+    .pvar-btn.active[data-pvar="white"] {
+      background-color: var(--white-color);
+      border-color: #bae6fd;
+      color: #fff;
+    }
+
+    .pvar-btn.no-data {
+      opacity: 0.45;
+    }
+
+    .part-skills {
+      margin-top: 18px;
+      background-color: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
     }
 
     .skills-header {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      padding: 12px 14px;
-      background: rgba(24, 54, 66, 0.45);
-      border-bottom: 1px solid var(--border-soft);
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
     }
 
-    .skills-header h2 {
-      font-size: 16px;
+    .skills-header h3 {
+      margin: 0;
+      font-size: 1.08rem;
+      color: #ffffff;
+    }
+
+    .skills-count {
+      padding: 4px 12px;
+      border-radius: 999px;
+      background-color: var(--panel-darker);
+      border: 1px solid var(--border);
+      color: var(--highlight);
+      font-size: 0.82rem;
       font-weight: 700;
     }
 
-    .skills-table {
+    .combined-skill-table {
       width: 100%;
       border-collapse: collapse;
       table-layout: fixed;
     }
 
-    /* Clean header without extra/cluttered column labels */
-    .skills-table thead th {
+    .combined-skill-table th,
+    .combined-skill-table td {
       padding: 8px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted);
-      background: rgba(27, 60, 73, 0.5);
-      border-bottom: 1px solid var(--border-strong);
-      text-align: center;
-    }
-
-    .skills-table thead th.col-desc {
-      text-align: left;
-    }
-
-    /* Remove gridlines from the first (image/group) column to match web UI */
-    .skills-table th.col-group,
-    .skills-table td.col-group {
-      width: 126px;
-      border-left: none;
-      border-right: none;
-      vertical-align: middle;
-      text-align: center;
-      padding: 10px 8px;
-      background: rgba(34, 72, 86, 0.35);
-    }
-
-    .skills-table td {
-      padding: 9px 10px;
-      font-size: 13px;
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
       line-height: 1.45;
-      border-bottom: 1px solid var(--border-soft);
       vertical-align: middle;
+      color: #ffffff;
+      overflow-wrap: anywhere;
     }
 
-    .skills-table tbody tr:nth-child(even) td:not(.col-group) {
-      background: var(--bg-row-alt);
-    }
-
-    .skills-table tbody tr:nth-child(odd) td:not(.col-group) {
-      background: var(--bg-row);
-    }
-
-    .group-thumb {
-      width: 50px;
-      height: 50px;
-      border-radius: var(--radius-sm);
-      object-fit: cover;
-      display: block;
-      margin: 0 auto 6px;
-      border: 1px solid var(--border-soft);
-      background: #224350;
-    }
-
-    .group-label {
-      font-size: 11px;
-      line-height: 1.3;
-      color: var(--text-muted);
-    }
-
-    .col-rate {
-      width: 72px;
-      text-align: center;
-    }
-
-    .col-growth {
-      width: 74px;
-      text-align: center;
-    }
-
-    .pill {
-      display: inline-block;
-      min-width: 48px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 12px;
+    .combined-skill-table th {
+      background-color: var(--panel-darker);
       font-weight: 700;
-      background: rgba(16, 39, 49, 0.65);
-      border: 1px solid var(--border-soft);
     }
 
-    .pill.growth-pos {
-      background: rgba(39, 166, 123, 0.28);
-      border-color: rgba(88, 224, 177, 0.5);
-      color: #b7f7e0;
+    .col-zone-cell {
+      width: 150px;
+      text-align: center;
+      background-color: var(--panel-darker) !important;
+      padding: 7px 6px !important;
     }
 
-    .pill.growth-none {
-      color: var(--text-muted);
-      font-weight: 500;
-    }
+    .col-percent-cell { width: 92px; text-align: center; }
+    .col-growth-cell { width: 94px; text-align: center; }
 
-    /* Capture mode helper: hides any non-export controls if toggled */
-    .capture-mode .no-capture {
-      display: none !important;
-    }
-
-    .toolbar {
+    .zone-badge-stack {
       display: flex;
-      gap: 8px;
-      justify-content: flex-end;
-      margin-bottom: 10px;
-      max-width: 760px;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .group-thumb-box {
+      width: 54px;
+      height: 54px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background-color: var(--panel-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 3px;
+    }
+
+    .group-thumb-box img {
       width: 100%;
+      height: 100%;
+      object-fit: contain;
     }
 
-    button.btn {
-      background: #1f4857;
-      color: var(--text-main);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm);
-      padding: 7px 12px;
-      font-size: 13px;
+    .zone-caption-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--highlight);
+      line-height: 1.25;
+      text-align: center;
+    }
+
+    .zone-caption-name {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      line-height: 1.25;
+      text-align: center;
+    }
+
+    .zone-caption-costume {
+      font-size: 0.68rem;
+      color: #cbd5e1;
+      text-align: center;
+    }
+
+    .row-skill-item td.skill-desc-cell,
+    .row-skill-item td.col-percent-cell,
+    .row-skill-item td.col-growth-cell {
+      background-color: var(--card-soft);
+    }
+
+    .row-skill-item.alt-row td.skill-desc-cell,
+    .row-skill-item.alt-row td.col-percent-cell,
+    .row-skill-item.alt-row td.col-growth-cell {
+      background-color: var(--card-header);
+    }
+
+    .export-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background-color: rgba(15, 23, 42, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .export-modal-card {
+      width: 100%;
+      max-width: 1040px;
+      max-height: 92dvh;
+      background-color: var(--panel-dark);
+      border: 2px solid var(--highlight);
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .export-modal-header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background-color: var(--panel-darker);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .export-modal-title {
+      margin: 0;
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--highlight);
+    }
+
+    .export-modal-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .export-download-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--highlight);
+      background-color: var(--card-header);
+      color: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
     }
 
-    button.btn:hover {
-      background: #285c70;
+    .export-download-btn:hover:not(:disabled) {
+      background-color: var(--card-soft);
     }
 
-    @media (max-width: 600px) {
+    .export-download-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .export-modal-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: auto;
+      padding: 16px;
+      background-color: #163d47;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .export-preview-img {
+      display: block;
+      width: 100%;
+      max-width: 860px;
+      height: auto;
+      border-radius: 14px;
+      border: 2px solid rgba(253, 224, 71, 0.7);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      background-color: var(--panel-darker);
+    }
+
+    .export-modal-footer {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background-color: var(--panel-darker);
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .export-status-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 820px) {
+      .controls-grid,
       .pendants-grid {
         grid-template-columns: 1fr;
       }
-      .skills-table th.col-group,
-      .skills-table td.col-group {
-        width: 96px;
+      .char-layout {
+        grid-template-columns: 1fr;
       }
-      .col-rate, .col-growth {
-        width: 60px;
+      .char-image-frame {
+        width: 180px;
+        height: 180px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 12px; }
+      .home-shell { padding: 14px 12px 0 12px; }
+      .home-shell.no-tab-open { padding-bottom: 14px; }
+      .brand-title { font-size: 1.35rem; }
+      .category-tab-btn { padding: 10px 6px; font-size: 0.85rem; }
+      .module-window { padding: 14px; }
+      .module-window-title { font-size: 1.12rem; }
+      .char-picker-box {
+        grid-template-columns: 84px minmax(0, 1fr);
+        gap: 10px;
+        padding: 10px;
+      }
+      .char-thumb-frame {
+        width: 84px;
+        height: 84px;
+      }
+      .pendant-slot-card {
+        grid-template-columns: 62px minmax(0, 1fr);
+        gap: 8px;
+        padding: 10px;
+      }
+      .pendant-slot-thumb {
+        width: 62px;
+        height: 62px;
+      }
+      .picker-popup {
+        min-width: 0;
+        width: calc(100vw - 48px);
+        max-width: calc(100vw - 48px);
+      }
+      .col-zone-cell {
+        width: 102px !important;
+        padding: 5px 4px !important;
+      }
+      .detail-table th,
+      .detail-table td,
+      .combined-skill-table th,
+      .combined-skill-table td {
+        padding: 7px 5px;
+        font-size: 0.78rem;
+      }
+    }
+
+    @media (max-width: 700px), (orientation: portrait) and (max-width: 900px) {
+      .combined-skill-table {
+        table-layout: fixed;
+      }
+
+      .combined-skill-table .col-zone-cell {
+        width: 84px !important;
+        padding: 6px 4px !important;
+      }
+
+      .combined-skill-table .col-percent-cell {
+        width: 54px !important;
+        padding: 6px 2px !important;
+      }
+
+      .combined-skill-table .col-growth-cell {
+        width: 52px !important;
+        padding: 6px 2px !important;
+      }
+
+      .combined-skill-table .skill-desc-cell {
+        padding: 7px 6px !important;
+        font-size: 0.8rem !important;
+      }
+
+      .combined-skill-table .percent-badge,
+      .combined-skill-table .growth-badge {
+        padding: 2px 5px !important;
+        font-size: 0.7rem !important;
       }
     }
   </style>
 </head>
 <body>
-  <div style="width:100%; max-width:760px;">
-    <div class="toolbar no-capture">
-      <button class="btn" id="btnExportPng" type="button">บันทึกภาพสรุป (PNG)</button>
-    </div>
 
-    <main class="export-shell" id="captureTarget">
-      <header class="top-bar">
-        <div class="brand">
-          <span>GetRich•Info</span>
-          <small>v 1.401</small>
-        </div>
-        <div class="summary-pill" id="summaryBadge">สรุปเซ็ต • 25 สกิล</div>
-      </header>
-
-      <section class="hero-card">
-        <img class="hero-avatar" id="charAvatar" src="" alt="ตัวละคร" />
-        <div class="hero-meta">
-          <h1 id="charName">ดันบี</h1>
-          <div class="badges">
-            <span class="badge" id="charTier">[มิสติก 2]</span>
-            <span class="badge" id="charCostume">คอส: ออริจินอลดันบี</span>
+<div class="app-container">
+  <div id="loadingBox" class="loading-card">
+    <div class="loader-ring-wrap">
+      <svg id="loaderRingSvg" class="loader-ring-svg" viewBox="0 0 184 184" aria-hidden="true">
+        <defs>
+          <linearGradient id="hubRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#54b4c7" />
+            <stop offset="65%" stop-color="#3897ab" />
+            <stop offset="100%" stop-color="#fde047" />
+          </linearGradient>
+        </defs>
+        <circle class="loader-track-circle" cx="92" cy="92" r="86" />
+        <circle id="loaderFillCircle" class="loader-fill-circle" cx="92" cy="92" r="86" />
+        <circle id="loaderShimmerCircle" class="loader-shimmer-circle" cx="92" cy="92" r="86" />
+      </svg>
+      <div class="loader-inner-core">
+        <div class="dice-pair-3d">
+          <div class="dice-scene-3d d1">
+            <div class="dice-drop-3d">
+              <div id="diceCube1" class="dice-cube-3d" aria-hidden="true"></div>
+            </div>
           </div>
-          <p class="hero-sub">ข้อมูลเซ็ตตัวละครและจี้เครื่องรางรวม 4 ช่อง</p>
+          <div class="dice-scene-3d d2">
+            <div class="dice-drop-3d">
+              <div id="diceCube2" class="dice-cube-3d" aria-hidden="true"></div>
+            </div>
+          </div>
         </div>
-      </section>
-
-      <section class="pendants-grid" id="pendantsGrid"></section>
-
-      <section class="skills-section">
-        <div class="skills-header">
-          <h2>สกิลทั้งหมดในเซ็ต</h2>
-          <span class="summary-pill" id="skillCountPill">25 สกิล</span>
-        </div>
-
-        <table class="skills-table" aria-label="สกิลทั้งหมดในเซ็ต">
-          <thead>
-            <tr>
-              <th class="col-group" aria-label="ไอคอนและกลุ่ม"></th>
-              <th class="col-desc">ความสามารถ</th>
-              <th class="col-rate">%</th>
-              <th class="col-growth">เติบโต</th>
-            </tr>
-          </thead>
-          <tbody id="skillsBody"></tbody>
-        </table>
-      </section>
-    </main>
+        <div id="loadingPct" class="loading-pct-center">0%</div>
+      </div>
+    </div>
   </div>
 
-  <script>
-    // ตัวอย่างโครงสร้างข้อมูล (สามารถแทนที่ด้วย JSON/JSONP จาก Google Apps Script ได้ทันที)
-    const SAMPLE_SET_DATA = {
-      character: {
-        name: "ดันบี",
-        tier: "[มิสติก 2]",
-        costume: "คอส: ออริจินอลดันบี",
-        avatar: ""
-      },
-      pendants: [
-        { slot: "จี้ที่ 1", variant: "[ดาร์ค]", name: "เคานต์ผู้เย่อหยิ่ง", thumb: "" },
-        { slot: "จี้ที่ 2", variant: "[ไวท์]", name: "โกสต์อาร์เคนไบค์", thumb: "" },
-        { slot: "จี้ที่ 3", variant: "[ดาร์ค]", name: "มังกรสีทองไฮเปอร์", thumb: "" },
-        { slot: "จี้ที่ 4", variant: "[ไวท์]", name: "โกลเด้นโอเวอร์โฮลดโดรน", thumb: "" }
-      ],
-      skillGroups: [
-        {
-          label: "ตัวละคร [มิสติก 2]
-ดันบี
-คอส: ออริจินอลดันบี",
-          thumb: "",
-          skills: [
-            { text: "ทุกโอกาสการทอยลูกเต๋าของฉัน อัญเชิญ [ชาวลิง] ในพื้นที่ที่ต้องการ", rate: "90%", growth: "-" },
-            { text: "เมื่อตกพื้นที่ของฉัน ติดตั้ง [พื้นที่ส่งต่อ] ในช่องที่ตกและช่องที่สามารถติดตั้งได้ภายใน 5 ช่องหน้า/หลัง", rate: "70%", growth: "-" },
-            { text: "[ยกเลิกสกิลไจโร]", rate: "65%", growth: "-" },
-            { text: "[ยกเลิกเคลื่อน้ายนักอัญเชิญ] ของฝ่ายตรงข้าม", rate: "70%", growth: "-" },
-            { text: "เมื่อเริ่มเทิร์นของฉัน [สร้างแลนด์มาร์คและเดินแล้วเคลื่อนย้าย] ทันที", rate: "90%", growth: "-" },
-            { text: "เมื่อตกดินแดนท้องฟ้าของฉัน ติดตั้ง [โซนทำให้หายไป] ในช่องที่ตกและระยะ 4 ช่องหน้า/หลัง", rate: "90%", growth: "-" },
-            { text: "เมื่อตกพื้นที่ก่อสร้างใดก็ตาม ขโมยมาร์เบิลจากฝ่ายตรงข้ามทั้งหมดในแถวเป็นจำนวน 6 เท่าของค่าผ่านทางพื้นที่ที่ตก", rate: "50%", growth: "-" }
-          ]
-        },
-        {
-          label: "จี้ที่ 1 [ดาร์ค]
-เคานต์ผู้เย่อหยิ่ง",
-          thumb: "",
-          skills: [
-            { text: "เมื่อฝ่ายตรงข้าม [รับแลนด์มาร์ค] 2 แห่งขึ้นไปใน 1 เทิร์น [ขังคุก] ฝ่ายตรงข้าม", rate: "70%", growth: "-" },
-            { text: "เมื่อตกพื้นที่ของฉัน สร้าง [ร่างเงาป้องกัน] 1 ร่างในช่องดังกล่าว (สูงสุด 3 ร่าง)", rate: "90%", growth: "-" },
-            { text: "เมื่อตกหรือ [ผ่าน] โซนของฝ่ายตรงข้าม [ทำลายโซน 2] แสดงผล", rate: "70%", growth: "-" },
-            { text: "เมื่อตกดินแดนท้องฟ้าของฉัน หรือ ก่อสร้างโดยตรง โอกาส ปาร์ตี้ไจโร!", rate: "60%", growth: "-" }
-          ]
-        },
-        {
-          label: "จี้ที่ 2 [ไวท์]
-โกสต์อาร์เคนไบค์",
-          thumb: "",
-          skills: [
-            { text: "เมื่อตกแลนด์มาร์ค ดินแดนท้องฟ้าของฉัน [สร้างแลนด์มาร์คและเดินแล้วเคลื่อนย้าย] ทันที", rate: "60%", growth: "-" },
-            { text: "เมื่อก่อสร้างอาคาร 3 หลัง [ย้ายไปยังตำแหน่งที่ยืน] (หลัง 2 เทิร์น การเติบโตลดลง -50%)", rate: "80%", growth: "-" },
-            { text: "เมื่อตกพื้นที่ของฉัน [ผนึกการเคลื่อนย้าย] ฝ่ายตรงข้ามทั้งหมดภายในแถว", rate: "50%", growth: "-" },
-            { text: "เมื่อทอยลูกเต๋า เลือกหน้า/หลังแล้วทอย จากนั้น [เดินแล้วเคลื่อนย้าย] ไปยังพื้นที่ที่ต้องการภายในระยะแต้มลูกเต๋าที่ทอย", rate: "75%", growth: "-" },
-            { text: "[ป้องกันขโมยมาร์เบิล]", rate: "65%", growth: "-" },
-            { text: "ป้องกัน [เอฟเฟกต์อันตราย] ที่ใช้กับฉัน", rate: "65%", growth: "-" },
-            { text: "ป้องกันสกิลบังคับย้ายและการจับของฝ่ายตรงข้าม (จำกัด 2 ครั้ง)", rate: "90%", growth: "-" }
-          ]
-        },
-        {
-          label: "จี้ที่ 3 [ดาร์ค]
-มังกรสีทองไฮเปอร์",
-          thumb: "",
-          skills: [
-            { text: "ทุกโอกาสการทอยลูกเต๋าของฉัน ชาร์จ [โล่ซูเปอร์] (สูงสุด 3 ชั้น)", rate: "55%", growth: "+15%" },
-            { text: "เมื่อตกพื้นที่ของฉัน รับมาร์เบิลของค่าก่อสร้าง", rate: "130%", growth: "-" },
-            { text: "เมื่อตกพื้นที่ฝ่ายตรงข้าม ยกเว้นค่าผ่านทาง จากนั้นย้ายไปยังพื้นที่ว่างแบบสุ่ม (จำกัด 2 ครั้ง)", rate: "80%", growth: "-" }
-          ]
-        },
-        {
-          label: "จี้ที่ 4 [ไวท์]
-โกลเด้นโอเวอร์โฮลดโดรน",
-          thumb: "",
-          skills: [
-            { text: "เมื่อตกพื้นที่ของฉันในเทิร์นของฉัน [ขังคุก] ฝ่ายตรงข้ามทั้งหมดภายในแถว", rate: "45%", growth: "+5%" },
-            { text: "เมื่อตกแลนด์มาร์คหรือดินแดนท้องฟ้าของฉันหรือ [ก่อสร้าง] [เดินแล้วเคลื่อนย้าย] ไปยังพื้นที่ [หัวมุม] หรือพื้นที่พิเศษ", rate: "60%", growth: "-" },
-            { text: "เมื่อฝ่ายตรงข้ามสร้างแลนด์มาร์ค สร้างแลนด์มาร์คเพิ่ม", rate: "60%", growth: "-" },
-            { text: "เมื่อฝ่ายตรงข้าม [รับแลนด์มาร์ค] 2 แห่งขึ้นไปใน 1 เทิร์น [ขังคุก] ฝ่ายตรงข้าม", rate: "60%", growth: "-" }
-          ]
-        }
-      ]
-    };
+  <header id="homeShell" class="home-shell no-tab-open is-hidden">
+    <div class="brand-header">
+      <div class="brand-title-group">
+        <h1 class="brand-title">GetRich<span>•</span>info</h1>
+        <span class="brand-version" aria-label="เวอร์ชัน">V. 1.001</span>
+      </div>
+    </div>
 
-    function makePlaceholderSvg(label) {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
-        <rect width="120" height="120" rx="14" fill="#234856"/>
-        <rect x="4" y="4" width="112" height="112" rx="11" fill="none" stroke="#85c4d6" stroke-opacity="0.45" stroke-width="2"/>
-        <text x="60" y="66" text-anchor="middle" fill="#d9f2f8" font-family="sans-serif" font-size="16" font-weight="700">${label}</text>
-      </svg>`;
-      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-    }
+    <nav class="tab-strip" role="tablist" aria-label="หมวดข้อมูล GetRich•info">
+      <button id="tabBtn_character" type="button" role="tab" aria-selected="false" class="category-tab-btn" onclick="openCategoryTab('character')">ตัวละคร</button>
+      <button id="tabBtn_pendant" type="button" role="tab" aria-selected="false" class="category-tab-btn" onclick="openCategoryTab('pendant')">จี้เครื่องราง</button>
+      <button id="tabBtn_set" type="button" role="tab" aria-selected="false" class="category-tab-btn" onclick="openCategoryTab('set')">จัดเซ็ต</button>
+    </nav>
+  </header>
 
-    function renderSetView(data) {
-      const charAvatar = document.getElementById("charAvatar");
-      charAvatar.src = data.character.avatar || makePlaceholderSvg("CHAR");
-      document.getElementById("charName").textContent = data.character.name;
-      document.getElementById("charTier").textContent = data.character.tier;
-      document.getElementById("charCostume").textContent = data.character.costume;
+  <section id="window_character" class="module-window is-hidden" aria-label="หมวดตัวละคร">
+    <div class="module-window-bar">
+      <div class="module-window-heading">
+        <h2 class="module-window-title">ข้อมูลตัวละคร</h2>
+        <button id="charCompareToggleBtn" type="button" class="action-pill-btn" onclick="toggleCharCompare()">เปรียบเทียบตัวละคร</button>
+      </div>
+      <button type="button" class="close-window-btn" title="ปิดหน้าต่าง" aria-label="ปิดหน้าต่าง" onclick="closeCategoryWindow()">✕</button>
+    </div>
 
-      const pendantsGrid = document.getElementById("pendantsGrid");
-      pendantsGrid.innerHTML = data.pendants.map((p, idx) => `
-        <div class="pendant-card">
-          <img class="pendant-thumb" src="${p.thumb || makePlaceholderSvg("P" + (idx + 1))}" alt="${p.name}" />
-          <div class="pendant-info">
-            <div class="pendant-top">
-              <span>${p.slot}</span>
-              <span class="badge">${p.variant}</span>
+    <div class="search-wrapper" id="charMainSearchWrap">
+      <div class="search-row">
+        <input id="charMainSearchInput" class="search-input" type="text" placeholder="พิมพ์ชื่อตัวละคร หรือคำในความสามารถ..." autocomplete="off" oninput="renderCharSearchBox('main')" onfocus="renderCharSearchBox('main')" onkeydown="handleCharSearchKey(event, 'main')" />
+        <button type="button" class="search-btn" onclick="triggerCharSearch('main')">Search</button>
+      </div>
+      <div id="charMainSuggestions" class="suggestions-box"></div>
+    </div>
+
+    <div class="select-row" id="charMainPickerRow">
+      <div class="picker-wrapper" id="pickerWrap_charMain">
+        <button id="pickerBtn_charMain" type="button" class="picker-trigger-btn" onclick="toggleItemPopup('charMain')">
+          <span class="picker-btn-left"><span class="picker-btn-text">เลือกตัวละคร</span></span>
+          <span class="picker-btn-caret">▼</span>
+        </button>
+        <div id="pickerPopup_charMain" class="picker-popup" role="dialog" aria-label="เลือกตัวละคร">
+          <div class="popup-header">
+            <span>เลือกตัวละคร</span>
+            <button type="button" class="popup-close-btn" onclick="closeItemPopup('charMain')">ปิด ✕</button>
+          </div>
+          <div class="popup-body">
+            <div id="popupList_charMain" class="popup-list"></div>
+            <div class="popup-scroll-controls">
+              <button type="button" class="popup-arrow-btn" onclick="scrollItemPopup('charMain', -1)">▲</button>
+              <button type="button" class="popup-arrow-btn" onclick="scrollItemPopup('charMain', 1)">▼</button>
             </div>
-            <div class="pendant-name">${p.name}</div>
           </div>
         </div>
-      `).join("");
+      </div>
+      <button id="charMainClearBtn" type="button" class="clear-btn" title="ล้างการเลือก" onclick="clearCharMain()" disabled>✕</button>
+    </div>
 
-      const tbody = document.getElementById("skillsBody");
-      const rows = [];
-      let totalSkills = 0;
+    <div id="charDetailsArea"></div>
 
-      data.skillGroups.forEach((group, gIdx) => {
-        const span = group.skills.length;
-        group.skills.forEach((skill, sIdx) => {
-          totalSkills += 1;
-          const growthIsPos = skill.growth && skill.growth.startsWith("+");
-          const growthClass = growthIsPos ? "growth-pos" : "growth-none";
-          const groupCell = sIdx === 0
-            ? `<td class="col-group" rowspan="${span}">
-                 <img class="group-thumb" src="${group.thumb || makePlaceholderSvg("G" + (gIdx + 1))}" alt="" />
-                 <div class="group-label">${group.label.replace(/\n/g, "<br>")}</div>
-               </td>`
-            : "";
+    <div id="charCompareBox" class="compare-box is-hidden">
+      <div class="compare-box-header">
+        <h3 class="compare-box-title">เปรียบเทียบตัวละคร</h3>
+        <span class="compare-badge">โหมดเปรียบเทียบ 2 ตัวละคร</span>
+      </div>
 
-          rows.push(`
-            <tr>
-              ${groupCell}
-              <td>${skill.text}</td>
-              <td class="col-rate"><span class="pill">${skill.rate}</span></td>
-              <td class="col-growth"><span class="pill ${growthClass}">${skill.growth}</span></td>
-            </tr>
-          `);
-        });
-      });
+      <div class="controls-grid">
+        <div class="control-card">
+          <div class="slot-label">ตัวละครคนที่ 1</div>
+          <div class="search-wrapper" id="charCompSearchWrap1">
+            <div class="search-row">
+              <input id="charCompSearchInput1" class="search-input" type="text" placeholder="ค้นหาตัวละครคนที่ 1..." autocomplete="off" oninput="renderCharSearchBox(1)" onfocus="renderCharSearchBox(1)" onkeydown="handleCharSearchKey(event, 1)" />
+              <button type="button" class="search-btn" onclick="triggerCharSearch(1)">Search</button>
+            </div>
+            <div id="charCompSuggestions1" class="suggestions-box"></div>
+          </div>
+          <div class="select-row">
+            <div class="picker-wrapper" id="pickerWrap_charComp1">
+              <button id="pickerBtn_charComp1" type="button" class="picker-trigger-btn" onclick="toggleItemPopup('charComp1')">
+                <span class="picker-btn-left"><span class="picker-btn-text">เลือกตัวละคร</span></span>
+                <span class="picker-btn-caret">▼</span>
+              </button>
+              <div id="pickerPopup_charComp1" class="picker-popup">
+                <div class="popup-header">
+                  <span>เลือกตัวละครคนที่ 1</span>
+                  <button type="button" class="popup-close-btn" onclick="closeItemPopup('charComp1')">ปิด ✕</button>
+                </div>
+                <div class="popup-body">
+                  <div id="popupList_charComp1" class="popup-list"></div>
+                  <div class="popup-scroll-controls">
+                    <button type="button" class="popup-arrow-btn" onclick="scrollItemPopup('charComp1', -1)">▲</button>
+                    <button type="button" class="popup-arrow-btn" onclick="scrollItemPopup('charComp1', 1)">▼</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button id="charCompClearBtn1" type="button" class="clear-btn" onclick="clearCharCompareSlot(1)" disabled>✕</button>
+          </div>
+        </div>
 
-      tbody.innerHTML = rows.join("");
-      document.getElementById("summaryBadge").textContent = `สรุปเซ็ต • ${totalSkills} สกิล`;
-      document.getElementById("skillCountPill").textContent = `${totalSkills} สกิล`;
+        <div class="control-card">
+          <div class="slot-label">ตัวละครคนที่ 2</div>
+          <div class="search-wrapper" id="charCompSearchWrap2">
+            <div class="search-row">
+              <input id="charCompSearchInput2" class="search-input" type="text" placeholder="ค้นหาตัวละครคนที่ 2..." autocomplete="off" oninput="renderCharSearchBox(2)" onfocus="renderCharSearchBox(2)" onkeydown="handleCharSearchKey(event, 2)" />
+              <button type="button" class="search-btn" onclick="triggerCharSearch(2)">Search</button>
+            </div>
+            <div id="charCompSuggestions2" class="suggestions-box"></div>
+          </div>
+          <div class="select-row">
+            <div class="picker-wrapper" id="pickerWrap_charComp2">
+              <button id="pickerBtn_charComp2" type="button" class="picker-trigger-btn" onclick="toggleItemPopup('charComp2')">
+                <span class="picker-btn-left"><span class="picker-btn-text">เลือกตัวละคร</span></span>
+                <span class="picker-btn-caret">▼</span>
+              </button>
+              <div id="pickerPopup_charComp2" class="picker-popup">
+                <div class="popup-header">
+                  <span>เลือกตัวละครคนที่ 2</span>
+                  <button type="button" class="popup-close-btn" onclick="closeItemPopup('charComp2')">ปิด ✕</button>
+                </div>
+                <div class="popup-body">
+                  <div id="popupList_charComp2" class="popup-list"></div>
+                  <div class="popup-scroll-controls">
+                    <button type="button" class="popup-arrow-btn" onclick="scrollItemPopup('charComp2', -1)">▲</button>
+                    <button type="button" class="popup-arrow-btn" onclick="scrollItemPopup('charComp2', 1)">▼</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button id="charCompClearBtn2" type="button" class="clear-btn" onclick="clearCharCompareSlot(2)" disabled>✕</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="charComparisonTableWrap" class="table-card">
+        <div class="empty-state">กรุณาเลือกตัวละครอย่างน้อย 1 ตัวเพื่อเปรียบเทียบ</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="window_pendant" class="module-window is-hidden" aria-label="หมวดจี้เครื่องราง">
+    <div class="module-window-bar">
+      <div class="module-window-heading">
+        <h2 class="module-window-title">จี้เครื่องราง</h2>
+        <button id="pendantCompareToggleBtn" type="button" class="action-pill-btn" onclick="togglePendantCompare()">เปรียบเทียบจี้</button>
+      </div>
+      <button type="button" class="close-window-btn" title="ปิดหน้าต่าง" aria-label="ปิดหน้าต่าง" onclick="closeCategoryWindow()">✕</button>
+    </div>
+
+    <div class="search-wrapper" id="pendantMainSearchWrap">
+      <div class="search-row">
+        <input id="pendantMainSearchInput" class="search-input" type="text" placeholder="พิมพ์ชื่อจี้เครื่องราง หรือคำในความสามารถ..." autocomplete="off" oninput="renderPendantSearchBox('main')" onfocus="renderPendantSearchBox('main')" onkeydown="handlePendantSearchKey(event, 'main')" />
+        <button type="button" class="search-btn" onclick="triggerPendantSearch('main')">Search</button>
+      </div>
+      <div id="pendantMainSuggestions" class="suggestions-box"></div>
+    </div>
+
+    <div class="select-row">
+      <div class="picker-wrapper" id="pickerWrap_pendantMain">
+        <button id="pickerBtn_pendantMain" type="button" class="picker-trigger-btn" onclick="toggleItemPopup('pendantMain')">
+          <span class="picker-btn-left"><span class="picker-btn-text">เลือกจี้</span></span>
+          <span class="picker-btn-caret">▼</span>
+        </button>
+        <div id="pickerPopup_pendantMain" class="picker-popup" role="dialog" aria-label="เลือกจี้เครื่องราง">
+          <div class="popup-header">
+            <span>เลือกจี้เครื่องราง</span>
+            <button type="button" class="popup-close-btn" onclick="closeItemPopup('pendantMain')">ปิด ✕</button>
+          </div>
+          <div class="popup-body">
+            <div id="popupList_pendantMain" class="popup-list"></div>
+            <div class="popup-scroll-controls">
+              <button type="button" class="popup-arrow-btn" onclick="scrollItemPopup('pendantMain', -1)">▲</button>
+              <button type="button" class="popup-arrow-btn" onclick="scrollItemPopup('pendantMain', 1)">▼</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button id="pendantMainClearBtn" type="button" class="clear-btn" title="ล้างการเลือก" onclick="clearPendantMain()" disabled>✕</button>
+    </div>
+
+    <div id="pendantDetailsArea"></div>
+
+    <div id="pendantCompareBox" class="compare-box is-hidden">
+      <div class="compare-box-header">
+        <h3 class="compare-box-title">เปรียบเทียบจี้เครื่องราง</h3>
+        <span class="compare-badge">โหมดเปรียบเทียบ 2 ชิ้น</span>
+      </div>
+
+      <div class="controls-grid">
+        <div class="control-card">
+          <div class="slot-label">จี้เครื่องรางชิ้นที่ 1</div>
+          <div class="search-wrapper" id="pendantCompSearchWrap1">
+            <div class="search-row">
+              <input id="pendantCompSearchInput1" class="search-input" type="text" placeholder="ค้นหาจี้ชิ้นที่ 1..." autocomplete="off" oninput="renderPendantSearchBox(1)" onfocus="renderPendantSearchBox(1)" onkeydown="handlePendantSearchKey(event, 1)" />
+              <button type="button" class="search-btn" onclick="triggerPendantSearch(1)">Search</button>
+            </div>
+            <div id="pendantCompSuggestions1" class="suggestions-box"></div>
+          </div>
+          <div class="select-row">
+            <div class="picker-wrapper" id="pickerWrap_pendantComp1">
+              <button id="pickerBtn_pendantComp1" type="button" class="picker-trigger-btn" onclick="toggleItemPopup('pendantComp1')">
+                <span class="picker-btn-left"><span class="picker-btn-text">เลือกจี้</span></span>
+                <span class="picker-btn-caret">▼</span>
+              </button>
+              <div id="pickerPopup_pendantComp1" class="picker-popup">
+                <div class="popup-header">
+                  <span>เลือกจี้ชิ้นที่ 1</span>
+                  <button type="button" class="popup-close-btn" onclick="closeItemPopup('pendantComp1')">ปิด ✕</button>
+                </div>
+                <div class="popup-body">
+                  <div id="popupList_pendantComp1" class="popup-list"></div>
+                  <div class="popup-scroll-controls">
+                    <button type="button" class="popup-arrow-btn" onclick="scrollItemPopup('pendantComp1', -1)">▲</button>
+                    <button type="button" class="popup-arrow-btn" onclick="scrollItemPopup('pendantComp1', 1)">▼</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button id="pendantCompClearBtn1" type="button" class="clear-btn" onclick="clearPendantCompareSlot(1)" disabled>✕</button>
+          </div>
+        </div>
+
+        <div class="control-card">
+          <div class="slot-label">จี้เครื่องรางชิ้นที่ 2</div>
+          <div class="search-wrapper" id="pendantCompSearchWrap2">
+            <div class="search-row">
+              <input id="pendantCompSearchInput2" class="search-input" type="text" placeholder="ค้นหาจี้ชิ้นที่ 2..." autocomplete="off" oninput="renderPendantSearchBox(2)" onfocus="renderPendantSearchBox(2)" onkeydown="handlePendantSearchKey(event, 2)" />
+              <button type="button" class="search-btn" onclick="triggerPendantSearch(2)">Search</button>
+            </div>
+            <div id="pendantCompSuggestions2" class="suggestions-box"></div>
+          </div>
+          <div class="select-row">
+            <div class="picker-wrapper" id="pickerWrap_pendantComp2">
+              <button id="pickerBtn_pendantComp2" type="button" class="picker-trigger-btn" onclick="toggleItemPopup('pendantComp2')">
+                <span class="picker-btn-left"><span class="picker-btn-text">เลือกจี้</span></span>
+                <span class="picker-btn-caret">▼</span>
+              </button>
+              <div id="pickerPopup_pendantComp2" class="picker-popup">
+                <div class="popup-header">
+                  <span>เลือกจี้ชิ้นที่ 2</span>
+                  <button type="button" class="popup-close-btn" onclick="closeItemPopup('pendantComp2')">ปิด ✕</button>
+                </div>
+                <div class="popup-body">
+                  <div id="popupList_pendantComp2" class="popup-list"></div>
+                  <div class="popup-scroll-controls">
+                    <button type="button" class="popup-arrow-btn" onclick="scrollItemPopup('pendantComp2', -1)">▲</button>
+                    <button type="button" class="popup-arrow-btn" onclick="scrollItemPopup('pendantComp2', 1)">▼</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button id="pendantCompClearBtn2" type="button" class="clear-btn" onclick="clearPendantCompareSlot(2)" disabled>✕</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="pendantComparisonTableWrap" class="table-card">
+        <div class="empty-state">กรุณาเลือกจี้เครื่องรางอย่างน้อย 1 ชิ้นเพื่อดูข้อมูล</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="window_set" class="module-window is-hidden" aria-label="หมวดจัดเซ็ต">
+    <div class="module-window-bar">
+      <div class="module-window-heading">
+        <h2 class="module-window-title">จัดเซ็ต</h2>
+        <button id="exportSetImageBtn" type="button" class="action-pill-btn" onclick="openSetExportModal()">สร้างรูปเซต</button>
+      </div>
+      <button type="button" class="close-window-btn" title="ปิดหน้าต่าง" aria-label="ปิดหน้าต่าง" onclick="closeCategoryWindow()">✕</button>
+    </div>
+
+    <div class="part-top-bar">
+      <div class="part-label">เลือกตัวละครและจี้เครื่องราง</div>
+      <button type="button" class="reset-btn" title="ล้างข้อมูลทั้งหมด" onclick="resetSetBuild()">✕</button>
+    </div>
+
+    <div class="char-picker-box">
+      <div id="setCharThumb" class="char-thumb-frame">
+        <span class="empty-thumb">ตัวละคร</span>
+      </div>
+
+      <div class="char-controls-col">
+        <div class="search-wrapper" id="setCharSearchWrap">
+          <input id="setCharSearchInput" class="search-input" type="text" placeholder="ค้นหาชื่อตัวละคร หรือคำในสกิลตัวละคร..." autocomplete="off" oninput="renderSetCharSuggestions()" onfocus="renderSetCharSuggestions()" onkeydown="handleSetSearchEnter(event, 'char')" />
+          <div id="setCharSuggestions" class="suggestions-box"></div>
+        </div>
+
+        <div class="select-row">
+          <div class="picker-wrapper" id="pickerWrap_setChar">
+            <button id="pickerBtn_setChar" type="button" class="picker-trigger-btn" onclick="toggleItemPopup('setChar')">
+              <span class="picker-btn-left"><span class="picker-btn-text">-- เลือกตัวละคร --</span></span>
+              <span class="picker-btn-caret">▼</span>
+            </button>
+            <div id="pickerPopup_setChar" class="picker-popup">
+              <div class="popup-header">
+                <span>เลือกตัวละคร</span>
+                <button type="button" class="popup-close-btn" onclick="closeItemPopup('setChar')">ปิด ✕</button>
+              </div>
+              <div class="popup-body">
+                <div id="popupList_setChar" class="popup-list"></div>
+                <div class="popup-scroll-controls">
+                  <button type="button" class="popup-arrow-btn" onclick="scrollItemPopup('setChar', -1)">▲</button>
+                  <button type="button" class="popup-arrow-btn" onclick="scrollItemPopup('setChar', 1)">▼</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <button id="setClearCharBtn" type="button" class="clear-btn" title="ล้างตัวละคร" onclick="clearSetChar()" disabled>✕</button>
+        </div>
+
+        <div id="setCharSubControls" class="char-sub-controls is-hidden">
+          <div id="setCharTierGroup" class="tier-group"></div>
+          <div id="setCostumePicker" class="costume-picker is-hidden">
+            <select id="setCostumeSelect" class="costume-select" onchange="onSetCostumeSelect(this.value)" disabled>
+              <option value="">เลือกคอสตูม</option>
+            </select>
+            <button id="setClearCostumeBtn" type="button" class="clear-btn" title="ยกเลิกคอสตูม" onclick="onSetCostumeSelect('')" disabled>✕</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="setPendantsGrid" class="pendants-grid"></div>
+
+    <div id="setSkillsSection" class="part-skills is-hidden">
+      <div class="skills-header">
+        <h3>สกิลทั้งหมดในเซ็ต</h3>
+        <span id="setSkillsCountBadge" class="skills-count">0 สกิล</span>
+      </div>
+      <div id="setSkillsTableWrap"></div>
+    </div>
+  </section>
+</div>
+
+<div id="setExportModal" class="export-modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="ตัวอย่างรูปเซต">
+  <div class="export-modal-card">
+    <div class="export-modal-header">
+      <h3 class="export-modal-title">ตัวอย่างรูปเซต</h3>
+      <div class="export-modal-actions">
+        <button id="exportDownloadBtn" type="button" class="export-download-btn" onclick="downloadSetExportImage()" disabled>ดาวน์โหลด PNG</button>
+        <button type="button" class="popup-close-btn" onclick="closeSetExportModal()">ปิด ✕</button>
+      </div>
+    </div>
+    <div id="setExportBody" class="export-modal-body">
+      <div class="empty-state">กำลังสร้างรูปเซต...</div>
+    </div>
+    <div class="export-modal-footer">
+      <div id="setExportNote" class="export-status-note">ความกว้างคงที่ 1080px และขยายความยาวอัตโนมัติตามจำนวนสกิลในเซต</div>
+      <div class="export-modal-actions">
+        <button id="exportDownloadBtnBottom" type="button" class="export-download-btn" onclick="downloadSetExportImage()" disabled>ดาวน์โหลด PNG</button>
+        <button type="button" class="popup-close-btn" onclick="closeSetExportModal()">ปิด ✕</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const APP_VERSION = "V. 1.001";
+  const CHAR_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyF9gONpT93rFZA6vIkyTpOvVQhN2cduwOVcWfpUVSC5SC2vkGkgDzJn8AqK6IuNAlm/exec";
+  const PENDANT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycby4fmF9t573ywsirLCRnaQZZqUsPFxeSMX8oH2fhz9E6OtiIlC46LumfuRYLsxfTEOldw/exec";
+
+  const CHAR_TIERS = ["evo", "legend", "mystic"];
+  const CHAR_TIER_LABELS = { evo: "[อีโว]", legend: "[ตำนาน]", mystic: "[มิสติก]" };
+  const PENDANT_VARS = ["normal", "dark", "white"];
+  const PENDANT_VAR_LABELS = { normal: "Normal", dark: "[ดาร์ค]", white: "[ไวท์]" };
+
+  const LOADER_RING_RADIUS = 86;
+  const LOADER_RING_CIRCUMFERENCE = 2 * Math.PI * LOADER_RING_RADIUS;
+
+  const DICE_FACES = {
+    1: [4],
+    2: [2, 6],
+    3: [2, 4, 6],
+    4: [0, 2, 6, 8],
+    5: [0, 2, 4, 6, 8],
+    6: [0, 2, 3, 5, 6, 8]
+  };
+
+  const DICE_ROTATIONS = {
+    1: { x: 0, y: 0 },
+    2: { x: 0, y: -90 },
+    3: { x: -90, y: 0 },
+    4: { x: 90, y: 0 },
+    5: { x: 0, y: 90 },
+    6: { x: 0, y: 180 }
+  };
+
+  let charDatabase = [];
+  let pendantDatabase = [];
+  let activeCategory = null;
+
+  let charMainId = "";
+  let charMainVariant = "evo";
+  let charMainMysticStep = 0;
+  let charMainCostumeIdx = "";
+  let isCharCompareOpen = false;
+  const charCompIds = { 1: "", 2: "" };
+  const charCompVariants = { 1: "evo", 2: "evo" };
+  const charCompMysticSteps = { 1: 0, 2: 0 };
+
+  let pendantMainId = "";
+  let pendantMainVariant = "normal";
+  let isPendantCompareOpen = false;
+  const pendantCompIds = { 1: "", 2: "" };
+  const pendantCompVariants = { 1: "normal", 2: "normal" };
+
+  let setMysticStep = 0;
+  const setState = {
+    character: { id: "", tier: "evo", costumeIndex: "" },
+    pendants: [
+      { id: "", variant: "normal" },
+      { id: "", variant: "normal" },
+      { id: "", variant: "normal" },
+      { id: "", variant: "normal" }
+    ]
+  };
+
+  let latestExportDataUrl = "";
+  let latestExportFileName = "getrich-set.png";
+  const corsImageCache = new Map();
+
+  let diceRollTimer = null;
+  let loaderRafId = null;
+  let shimmerStart = 0;
+  let currentPct = 0;
+  let targetPct = 0;
+  let diceSpinTurns = {
+    1: { turnsX: 0, turnsY: 0 },
+    2: { turnsX: 0, turnsY: 0 }
+  };
+
+  function smoothEase(t) {
+    return t * t * (3 - 2 * t);
+  }
+
+  function paintLoaderFrame(pctValue, now) {
+    try {
+      const clampedPct = Math.max(0, Math.min(100, Number(pctValue) || 0));
+      const activeLen = (clampedPct / 100) * LOADER_RING_CIRCUMFERENCE;
+
+      const pctText = document.getElementById("loadingPct");
+      if (pctText) pctText.textContent = `${Math.round(clampedPct)}%`;
+
+      const fillEl = document.getElementById("loaderFillCircle");
+      const shimmerEl = document.getElementById("loaderShimmerCircle");
+
+      if (fillEl) {
+        if (activeLen <= 0.2) {
+          fillEl.style.opacity = "0";
+          fillEl.setAttribute("stroke-dasharray", `0 ${LOADER_RING_CIRCUMFERENCE}`);
+          fillEl.setAttribute("stroke-dashoffset", "0");
+        } else {
+          fillEl.style.opacity = "1";
+          fillEl.setAttribute("stroke-dasharray", `${activeLen} ${LOADER_RING_CIRCUMFERENCE}`);
+          fillEl.setAttribute("stroke-dashoffset", "0");
+        }
+      }
+
+      if (shimmerEl) {
+        if (activeLen <= 4) {
+          shimmerEl.style.opacity = "0";
+          shimmerEl.setAttribute("stroke-dasharray", `0 ${LOADER_RING_CIRCUMFERENCE}`);
+        } else {
+          const sweepDurationMs = 1150;
+          const phase = ((now - shimmerStart) % sweepDurationMs + sweepDurationMs) % sweepDurationMs / sweepDurationMs;
+          const pulse = Math.sin(phase * Math.PI);
+          const beamLen = Math.min(activeLen * 0.42, Math.max(18, LOADER_RING_CIRCUMFERENCE * 0.14));
+          const travelRange = Math.max(1, activeLen - beamLen);
+          const headPos = phase * travelRange;
+
+          shimmerEl.style.opacity = String((0.12 + 0.55 * smoothEase(pulse)).toFixed(3));
+          shimmerEl.setAttribute("stroke-dasharray", `${beamLen} ${LOADER_RING_CIRCUMFERENCE}`);
+          shimmerEl.setAttribute("stroke-dashoffset", String(-headPos));
+        }
+      }
+    } catch (_) {}
+  }
+
+  function startLoaderLoop() {
+    stopLoaderLoop();
+    shimmerStart = performance.now();
+    paintLoaderFrame(currentPct, shimmerStart);
+
+    function frame(now) {
+      const diff = targetPct - currentPct;
+      if (Math.abs(diff) > 0.1) {
+        currentPct += diff * 0.35;
+      } else {
+        currentPct = targetPct;
+      }
+      paintLoaderFrame(currentPct, now);
+      loaderRafId = requestAnimationFrame(frame);
     }
 
-    renderSetView(SAMPLE_SET_DATA);
+    loaderRafId = requestAnimationFrame(frame);
+  }
 
-    // รองรับการเรียกจากหน้าหลักหรือ Apps Script JSONP
-    window.renderGetRichSet = renderSetView;
+  function stopLoaderLoop() {
+    if (loaderRafId !== null) {
+      cancelAnimationFrame(loaderRafId);
+      loaderRafId = null;
+    }
+  }
 
-    // ปุ่มบันทึกภาพแบบแคปตรงกรอบ (ใช้ Canvas วาดจาก DOM แบบไม่เบี้ยว หากต้องการ export จริงสามารถต่อ html-to-image/dom-to-image ได้)
-    document.getElementById("btnExportPng").addEventListener("click", () => {
-      alert("พร้อมใช้งาน: แนะนำให้ต่อ html-to-image / dom-to-image กับ #captureTarget โดยตั้งค่า pixelRatio: 2 และไม่ใส่ transform/skew บน .export-shell และ .skills-section ครับ");
+  function setMeasuredProgress(nextPct) {
+    targetPct = Math.max(0, Math.min(100, Number(nextPct) || 0));
+  }
+
+  function buildDiceCube3D(cubeEl) {
+    if (!cubeEl) return;
+    const faceNames = ["front", "back", "right", "left", "top", "bottom"];
+    cubeEl.innerHTML = faceNames.map(face => {
+      const pipsHtml = Array.from({ length: 9 }, (_, idx) => {
+        const cls = idx === 4 ? "pip-3d red" : "pip-3d";
+        return `<span class="${cls}"></span>`;
+      }).join("");
+      return `<div class="dice-face-3d dice-face-${face}">${pipsHtml}</div>`;
+    }).join("");
+  }
+
+  function setDiceCube3DFace(cubeEl, diceKey, num) {
+    if (!cubeEl) return;
+    const activeIndices = DICE_FACES[num] || DICE_FACES[1];
+    cubeEl.querySelectorAll(".dice-face-3d").forEach(faceEl => {
+      const pips = faceEl.querySelectorAll(".pip-3d");
+      pips.forEach((pip, idx) => {
+        pip.classList.toggle("on", activeIndices.includes(idx));
+        if (num === 1 && idx === 4) {
+          pip.classList.add("red");
+        } else if (idx === 4) {
+          pip.classList.remove("red");
+        }
+      });
     });
-  </script>
+
+    const baseRot = DICE_ROTATIONS[num] || DICE_ROTATIONS[1];
+    const spin = diceSpinTurns[diceKey];
+    spin.turnsX += 360;
+    spin.turnsY += 360;
+    cubeEl.style.transform = `rotateX(${spin.turnsX + baseRot.x}deg) rotateY(${spin.turnsY + baseRot.y}deg)`;
+  }
+
+  function startDiceLoop() {
+    const c1 = document.getElementById("diceCube1");
+    const c2 = document.getElementById("diceCube2");
+    buildDiceCube3D(c1);
+    buildDiceCube3D(c2);
+    diceSpinTurns = { 1: { turnsX: 0, turnsY: 0 }, 2: { turnsX: 0, turnsY: 0 } };
+    setDiceCube3DFace(c1, 1, 2);
+    setDiceCube3DFace(c2, 2, 5);
+
+    if (diceRollTimer) clearInterval(diceRollTimer);
+    diceRollTimer = setInterval(() => {
+      setDiceCube3DFace(c1, 1, Math.floor(Math.random() * 6) + 1);
+      setDiceCube3DFace(c2, 2, Math.floor(Math.random() * 6) + 1);
+    }, 340);
+  }
+
+  function stopDiceLoop() {
+    if (diceRollTimer) {
+      clearInterval(diceRollTimer);
+      diceRollTimer = null;
+    }
+  }
+
+  function closeAllPopups() {
+    document.querySelectorAll(".picker-popup").forEach(el => el.classList.remove("show"));
+    document.querySelectorAll(".picker-trigger-btn").forEach(el => el.classList.remove("is-active"));
+    document.querySelectorAll(".suggestions-box").forEach(el => el.classList.remove("show"));
+  }
+
+  function openCategoryTab(catKey) {
+    if (!["character", "pendant", "set"].includes(catKey)) return;
+    closeAllPopups();
+    activeCategory = catKey;
+
+    const homeShell = document.getElementById("homeShell");
+    homeShell.classList.remove("no-tab-open");
+
+    ["character", "pendant", "set"].forEach(k => {
+      const btn = document.getElementById(`tabBtn_${k}`);
+      const win = document.getElementById(`window_${k}`);
+      const isTarget = k === catKey;
+
+      if (btn) {
+        btn.classList.toggle("is-active", isTarget);
+        btn.setAttribute("aria-selected", isTarget ? "true" : "false");
+      }
+      if (win) {
+        win.classList.toggle("is-hidden", !isTarget);
+      }
+    });
+
+    if (catKey === "character") renderCharacterModule();
+    else if (catKey === "pendant") renderPendantModule();
+    else if (catKey === "set") renderSetModule();
+  }
+
+  function closeCategoryWindow() {
+    closeAllPopups();
+    activeCategory = null;
+
+    const homeShell = document.getElementById("homeShell");
+    homeShell.classList.add("no-tab-open");
+
+    ["character", "pendant", "set"].forEach(k => {
+      const btn = document.getElementById(`tabBtn_${k}`);
+      const win = document.getElementById(`window_${k}`);
+      if (btn) {
+        btn.classList.remove("is-active");
+        btn.setAttribute("aria-selected", "false");
+      }
+      if (win) {
+        win.classList.add("is-hidden");
+      }
+    });
+  }
+
+  function getVariantData(item, vKey) {
+    if (!item || !item.variants || !item.variants[vKey]) return { image: "", skills: [] };
+    const v = item.variants[vKey];
+    return {
+      image: String(v.image || "").trim(),
+      skills: Array.isArray(v.skills) ? v.skills : []
+    };
+  }
+
+  function hasVariantData(item, vKey) {
+    const d = getVariantData(item, vKey);
+    return d.skills.length > 0 || Boolean(d.image);
+  }
+
+  function getFirstAvailableVariant(item, orderList, fallbackKey) {
+    return orderList.find(k => hasVariantData(item, k)) || fallbackKey;
+  }
+
+  function getLowestGradeImage(item, orderList, fallbackField = "") {
+    if (!item) return "";
+    const candidates = [];
+    const baseOrder = {};
+    orderList.forEach((k, idx) => { baseOrder[k] = idx + 1; });
+
+    if (item.variants) {
+      for (const k of orderList) {
+        const vObj = item.variants[k];
+        const imgUrl = String((vObj && vObj.image) || "").trim();
+        if (!imgUrl) continue;
+        let rank = baseOrder[k] || 99;
+        const rawGrade = String((vObj && (vObj.grade || vObj.code || vObj.fileName)) || imgUrl);
+        const numMatch = rawGrade.match(/(?:^|[^0-9])(0[1-9]|[1-9][0-9])(?:[^0-9]|$)/);
+        if (numMatch) rank = parseInt(numMatch[1], 10);
+        candidates.push({ rank, imgUrl });
+      }
+    }
+
+    if (candidates.length > 0) {
+      candidates.sort((a, b) => a.rank - b.rank);
+      return candidates[0].imgUrl;
+    }
+    return fallbackField ? String(item[fallbackField] || "").trim() : "";
+  }
+
+  function formatGrowthValue(growth) {
+    if (growth === null || growth === undefined || growth === "") return { text: "-", isEmpty: true };
+    if (typeof growth === "number") {
+      if (isNaN(growth)) return { text: "-", isEmpty: true };
+      if (Math.abs(growth) > 0 && Math.abs(growth) < 1) {
+        const pct = Math.round(growth * 10000) / 100;
+        return { text: `${pct > 0 ? "+" : ""}${pct}%`, isEmpty: false };
+      }
+      return { text: `${growth > 0 ? "+" : ""}${growth}`, isEmpty: false };
+    }
+    const str = String(growth).trim();
+    if (!str || str === "-") return { text: "-", isEmpty: true };
+    if (/^[+-]?\d+(\.\d+)?$/.test(str)) {
+      const num = Number(str);
+      if (Math.abs(num) > 0 && Math.abs(num) < 1) {
+        const pct = Math.round(num * 10000) / 100;
+        return { text: `${pct > 0 ? "+" : ""}${pct}%`, isEmpty: false };
+      }
+      return { text: `${num > 0 ? "+" : ""}${num}`, isEmpty: false };
+    }
+    return { text: str, isEmpty: false };
+  }
+
+  function normalizeSkillText(text) {
+    return String(text || "").replace(/\s+/g, " ").trim().toLowerCase();
+  }
+
+  function getCharVariantLabelForStep(vKey, step) {
+    if (vKey === "mystic") {
+      if (step === 1) return "[มิสติก 1]";
+      if (step === 2) return "[มิสติก 2]";
+      return CHAR_TIER_LABELS.mystic;
+    }
+    return CHAR_TIER_LABELS[vKey];
+  }
+
+  function getCharDisplayedSkillsForStep(character, vKey, step) {
+    const raw = getVariantData(character, vKey).skills;
+    if (vKey !== "mystic") return raw;
+    if (step === 1) return raw.length > 1 ? raw.slice(0, -1) : raw;
+    return raw;
+  }
+
+  function renderStandardSkillTable(skillsList) {
+    const rowsHtml = skillsList.map((skill, idx) => {
+      const pctStr = String(skill.percent || "ไม่ระบุเปอร์เซ็นต์");
+      const isNoPct = pctStr === "ไม่ระบุเปอร์เซ็นต์";
+      const growthInfo = formatGrowthValue(skill.growth);
+      return `
+        <tr>
+          <td class="col-slot">${idx + 1}</td>
+          <td>${escapeHtml(skill.desc)}</td>
+          <td class="col-percent"><span class="percent-badge ${isNoPct ? "percent-none" : ""}">${escapeHtml(pctStr)}</span></td>
+          <td class="col-growth"><span class="growth-badge ${growthInfo.isEmpty ? "growth-empty" : ""}">${escapeHtml(growthInfo.text)}</span></td>
+        </tr>
+      `;
+    }).join("");
+
+    return `
+      <table class="detail-table">
+        <thead>
+          <tr>
+            <th class="col-slot">ช่อง</th>
+            <th>ความสามารถ</th>
+            <th class="col-percent">%</th>
+            <th class="col-growth">เติบโต</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    `;
+  }
+
+  function getSelectedIdForPopup(popupKey) {
+    if (popupKey === "charMain") return charMainId;
+    if (popupKey === "charComp1") return charCompIds[1];
+    if (popupKey === "charComp2") return charCompIds[2];
+    if (popupKey === "pendantMain") return pendantMainId;
+    if (popupKey === "pendantComp1") return pendantCompIds[1];
+    if (popupKey === "pendantComp2") return pendantCompIds[2];
+    if (popupKey === "setChar") return setState.character.id;
+    if (popupKey.startsWith("setP")) {
+      const pIdx = Number(popupKey.replace("setP", ""));
+      return setState.pendants[pIdx] ? setState.pendants[pIdx].id : "";
+    }
+    return "";
+  }
+
+  function isPendantPopupKey(popupKey) {
+    return popupKey.startsWith("pendant") || popupKey.startsWith("setP");
+  }
+
+  function updatePickerButtonDisplay(popupKey, itemId, placeholderText) {
+    const btn = document.getElementById(`pickerBtn_${popupKey}`);
+    if (!btn) return;
+
+    const isPendant = isPendantPopupKey(popupKey);
+    const db = isPendant ? pendantDatabase : charDatabase;
+    const orderList = isPendant ? PENDANT_VARS : CHAR_TIERS;
+    const found = itemId ? db.find(x => x.id === itemId) : null;
+
+    if (!found) {
+      btn.innerHTML = `<span class="picker-btn-left"><span class="picker-btn-text">${escapeHtml(placeholderText)}</span></span><span class="picker-btn-caret">▼</span>`;
+      return;
+    }
+
+    const thumbUrl = getLowestGradeImage(found, orderList, isPendant ? "image" : "");
+    const thumbHtml = thumbUrl
+      ? `<img class="picker-btn-thumb" src="${escapeHtml(thumbUrl)}" alt="" onerror="this.style.display='none'" />`
+      : "";
+
+    btn.innerHTML = `<span class="picker-btn-left">${thumbHtml}<span class="picker-btn-text">${escapeHtml(found.name)}</span></span><span class="picker-btn-caret">▼</span>`;
+  }
+
+  function renderPopupList(popupKey) {
+    const listEl = document.getElementById(`popupList_${popupKey}`);
+    if (!listEl) return;
+
+    const isPendant = isPendantPopupKey(popupKey);
+    const db = isPendant ? pendantDatabase : charDatabase;
+    const orderList = isPendant ? PENDANT_VARS : CHAR_TIERS;
+    const selectedId = getSelectedIdForPopup(popupKey);
+
+    if (!Array.isArray(db) || db.length === 0) {
+      listEl.innerHTML = `<div class="suggestion-empty">ไม่พบข้อมูล</div>`;
+      return;
+    }
+
+    listEl.innerHTML = db.map(item => {
+      const isSelected = item.id === selectedId;
+      const imgUrl = getLowestGradeImage(item, orderList, isPendant ? "image" : "");
+      const imgHtml = imgUrl
+        ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.name)}" loading="lazy" onerror="this.outerHTML='<span class=\'popup-item-no-img\'>ไม่มีรูป</span>'" />`
+        : `<span class="popup-item-no-img">ไม่มีรูป</span>`;
+
+      return `
+        <button type="button" class="popup-item ${isSelected ? "is-selected" : ""}" onclick="selectFromPopup('${escapeJsAttr(popupKey)}', '${escapeJsAttr(item.id)}')">
+          <span class="popup-item-img-box">${imgHtml}</span>
+          <span class="popup-item-info"><span class="popup-item-name">${escapeHtml(item.name)}</span></span>
+        </button>
+      `;
+    }).join("");
+  }
+
+  function toggleItemPopup(popupKey) {
+    const popup = document.getElementById(`pickerPopup_${popupKey}`);
+    if (!popup) return;
+    const willOpen = !popup.classList.contains("show");
+    closeAllPopups();
+
+    if (willOpen) {
+      renderPopupList(popupKey);
+      popup.classList.add("show");
+      const btn = document.getElementById(`pickerBtn_${popupKey}`);
+      if (btn) btn.classList.add("is-active");
+
+      const listEl = document.getElementById(`popupList_${popupKey}`);
+      const selectedEl = listEl ? listEl.querySelector(".popup-item.is-selected") : null;
+      if (listEl && selectedEl) {
+        listEl.scrollTop = Math.max(0, selectedEl.offsetTop - 8);
+      }
+    }
+  }
+
+  function closeItemPopup(popupKey) {
+    const popup = document.getElementById(`pickerPopup_${popupKey}`);
+    const btn = document.getElementById(`pickerBtn_${popupKey}`);
+    if (popup) popup.classList.remove("show");
+    if (btn) btn.classList.remove("is-active");
+  }
+
+  function scrollItemPopup(popupKey, direction) {
+    const listEl = document.getElementById(`popupList_${popupKey}`);
+    if (!listEl) return;
+    const firstItem = listEl.querySelector(".popup-item");
+    const stepHeight = firstItem ? (firstItem.offsetHeight + 6) : 78;
+    listEl.scrollBy({ top: direction * stepHeight, behavior: "smooth" });
+  }
+
+  function selectFromPopup(popupKey, itemId) {
+    closeItemPopup(popupKey);
+
+    if (popupKey === "charMain") applyCharMainSelection(itemId);
+    else if (popupKey === "charComp1" || popupKey === "charComp2") applyCharCompareSelection(popupKey === "charComp1" ? 1 : 2, itemId);
+    else if (popupKey === "pendantMain") applyPendantMainSelection(itemId);
+    else if (popupKey === "pendantComp1" || popupKey === "pendantComp2") applyPendantCompareSelection(popupKey === "pendantComp1" ? 1 : 2, itemId);
+    else if (popupKey === "setChar") onSetCharSelect(itemId);
+    else if (popupKey.startsWith("setP")) onSetPendantSelect(Number(popupKey.replace("setP", "")), itemId);
+  }
+
+  function findMatchingCharacters(keyword) {
+    const q = keyword.trim().toLowerCase();
+    if (!q) return [];
+
+    return charDatabase.map(item => {
+      const nameMatch = (item.name || "").toLowerCase().includes(q);
+      let matchedVariant = null;
+      let matchedPreview = "";
+      let matchedCosIdx = "";
+
+      for (const vKey of CHAR_TIERS) {
+        const found = getVariantData(item, vKey).skills.find(s =>
+          (s.desc || "").toLowerCase().includes(q) ||
+          String(s.growth || "").toLowerCase().includes(q) ||
+          String(s.percent || "").toLowerCase().includes(q)
+        );
+        if (found) {
+          matchedVariant = vKey;
+          matchedPreview = found.desc;
+          break;
+        }
+      }
+
+      if (!matchedVariant && Array.isArray(item.costumes)) {
+        const cIdx = item.costumes.findIndex(c =>
+          (c.costumeName || "").toLowerCase().includes(q) ||
+          (c.desc || "").toLowerCase().includes(q)
+        );
+        if (cIdx !== -1) {
+          matchedCosIdx = String(cIdx);
+          matchedPreview = `[คอสตูม ${item.costumes[cIdx].costumeName}] ${item.costumes[cIdx].desc}`;
+        }
+      }
+
+      if (!nameMatch && !matchedVariant && matchedCosIdx === "") return null;
+      if (!matchedVariant || !hasVariantData(item, matchedVariant)) {
+        matchedVariant = getFirstAvailableVariant(item, CHAR_TIERS, "evo");
+        if (!matchedPreview) {
+          const first = getVariantData(item, matchedVariant).skills[0];
+          matchedPreview = first ? first.desc : "";
+        }
+      }
+
+      return {
+        character: item,
+        suggestedVariant: matchedVariant || "evo",
+        suggestedCostumeIdx: matchedCosIdx,
+        previewText: matchedPreview
+      };
+    }).filter(Boolean);
+  }
+
+  function renderCharSearchBox(target) {
+    const input = document.getElementById(target === "main" ? "charMainSearchInput" : `charCompSearchInput${target}`);
+    const box = document.getElementById(target === "main" ? "charMainSuggestions" : `charCompSuggestions${target}`);
+    if (!input || !box) return;
+
+    const q = input.value.trim();
+    if (!q) {
+      box.classList.remove("show");
+      return;
+    }
+
+    const matches = findMatchingCharacters(q);
+    if (matches.length === 0) {
+      box.innerHTML = `<div class="suggestion-empty">ไม่พบตัวละครที่ตรงกับ "${escapeHtml(q)}"</div>`;
+      box.classList.add("show");
+      return;
+    }
+
+    box.innerHTML = matches.map(m => {
+      const vLabel = CHAR_TIER_LABELS[m.suggestedVariant] || "[อีโว]";
+      const subText = m.previewText ? `${vLabel} ${m.previewText}` : `ระดับ ${vLabel}`;
+      return `
+        <div class="suggestion-item" onclick="selectCharFromSearch('${escapeJsAttr(String(target))}', '${escapeJsAttr(m.character.id)}', '${escapeJsAttr(m.suggestedVariant)}', '${escapeJsAttr(m.suggestedCostumeIdx)}')">
+          <span class="suggestion-name">${escapeHtml(m.character.name)}</span>
+          <span class="suggestion-sub">${escapeHtml(subText)}</span>
+        </div>
+      `;
+    }).join("");
+    box.classList.add("show");
+  }
+
+  function selectCharFromSearch(target, charId, variantKey, costumeIdx) {
+    document.querySelectorAll(".suggestions-box").forEach(el => el.classList.remove("show"));
+    const character = charDatabase.find(c => c.id === charId);
+    if (!character) return;
+
+    let nextVar = CHAR_TIERS.includes(variantKey) ? variantKey : "evo";
+    if (!hasVariantData(character, nextVar)) {
+      nextVar = getFirstAvailableVariant(character, CHAR_TIERS, "evo");
+    }
+
+    if (target === "main") {
+      document.getElementById("charMainSearchInput").value = character.name;
+      charMainId = character.id;
+      charMainVariant = nextVar;
+      charMainMysticStep = nextVar === "mystic" ? 1 : 0;
+      charMainCostumeIdx = costumeIdx || "";
+      renderCharacterModule();
+    } else {
+      const slot = Number(target);
+      document.getElementById(`charCompSearchInput${slot}`).value = character.name;
+      charCompIds[slot] = character.id;
+      charCompVariants[slot] = nextVar;
+      charCompMysticSteps[slot] = nextVar === "mystic" ? 1 : 0;
+      updateCharCompareControls(slot);
+      renderCharComparisonTable();
+    }
+  }
+
+  function triggerCharSearch(target) {
+    const input = document.getElementById(target === "main" ? "charMainSearchInput" : `charCompSearchInput${target}`);
+    const matches = findMatchingCharacters(input ? input.value : "");
+    if (matches.length > 0) {
+      selectCharFromSearch(target, matches[0].character.id, matches[0].suggestedVariant, matches[0].suggestedCostumeIdx);
+    } else {
+      renderCharSearchBox(target);
+    }
+  }
+
+  function handleCharSearchKey(event, target) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      triggerCharSearch(target);
+    } else if (event.key === "Escape") {
+      closeAllPopups();
+    }
+  }
+
+  function applyCharMainSelection(charId) {
+    const character = charDatabase.find(c => c.id === charId);
+    if (!character) return;
+
+    charMainId = character.id;
+    charMainCostumeIdx = "";
+    charMainMysticStep = 0;
+    document.getElementById("charMainSearchInput").value = character.name;
+
+    if (!hasVariantData(character, charMainVariant)) {
+      charMainVariant = getFirstAvailableVariant(character, CHAR_TIERS, "evo");
+    }
+    if (charMainVariant === "mystic") charMainMysticStep = 1;
+    renderCharacterModule();
+  }
+
+  function clearCharMain() {
+    charMainId = "";
+    charMainVariant = "evo";
+    charMainMysticStep = 0;
+    charMainCostumeIdx = "";
+    document.getElementById("charMainSearchInput").value = "";
+    renderCharacterModule();
+  }
+
+  function selectCharMainVariant(vKey) {
+    const character = charDatabase.find(c => c.id === charMainId);
+    if (!character || !hasVariantData(character, vKey)) return;
+
+    if (vKey === "mystic") {
+      if (charMainVariant !== "mystic" || charMainMysticStep === 0) {
+        charMainVariant = "mystic";
+        charMainMysticStep = 1;
+      } else {
+        charMainMysticStep = charMainMysticStep === 1 ? 2 : 1;
+      }
+    } else {
+      charMainVariant = vKey;
+      charMainMysticStep = 0;
+    }
+    renderCharacterModule();
+  }
+
+  function onCharMainCostumeChange(val) {
+    charMainCostumeIdx = val;
+    renderCharacterModule();
+  }
+
+  function toggleCharCompare() {
+    isCharCompareOpen = !isCharCompareOpen;
+    const btn = document.getElementById("charCompareToggleBtn");
+    const box = document.getElementById("charCompareBox");
+    if (btn) {
+      btn.classList.toggle("is-open", isCharCompareOpen);
+      btn.textContent = isCharCompareOpen ? "ปิดการเปรียบเทียบ" : "เปรียบเทียบตัวละคร";
+    }
+    if (box) {
+      box.classList.toggle("is-hidden", !isCharCompareOpen);
+    }
+    if (isCharCompareOpen) {
+      updateCharCompareControls(1);
+      updateCharCompareControls(2);
+      renderCharComparisonTable();
+    }
+  }
+
+  function applyCharCompareSelection(slot, charId) {
+    const character = charDatabase.find(c => c.id === charId);
+    if (!character) return;
+    charCompIds[slot] = character.id;
+    charCompMysticSteps[slot] = 0;
+    document.getElementById(`charCompSearchInput${slot}`).value = character.name;
+    if (!hasVariantData(character, charCompVariants[slot])) {
+      charCompVariants[slot] = getFirstAvailableVariant(character, CHAR_TIERS, "evo");
+    }
+    if (charCompVariants[slot] === "mystic") charCompMysticSteps[slot] = 1;
+    updateCharCompareControls(slot);
+    renderCharComparisonTable();
+  }
+
+  function clearCharCompareSlot(slot) {
+    charCompIds[slot] = "";
+    charCompVariants[slot] = "evo";
+    charCompMysticSteps[slot] = 0;
+    document.getElementById(`charCompSearchInput${slot}`).value = "";
+    updateCharCompareControls(slot);
+    renderCharComparisonTable();
+  }
+
+  function selectCharCompareVariant(slot, vKey) {
+    const character = charDatabase.find(c => c.id === charCompIds[slot]);
+    if (!character || !hasVariantData(character, vKey)) return;
+
+    const curVar = charCompVariants[slot] || "evo";
+    let step = charCompMysticSteps[slot] || 0;
+    if (vKey === "mystic") {
+      if (curVar !== "mystic" || step === 0) {
+        charCompVariants[slot] = "mystic";
+        charCompMysticSteps[slot] = 1;
+      } else {
+        charCompMysticSteps[slot] = step === 1 ? 2 : 1;
+      }
+    } else {
+      charCompVariants[slot] = vKey;
+      charCompMysticSteps[slot] = 0;
+    }
+    renderCharComparisonTable();
+  }
+
+  function updateCharCompareControls(slot) {
+    updatePickerButtonDisplay(`charComp${slot}`, charCompIds[slot], "เลือกตัวละคร");
+    const clearBtn = document.getElementById(`charCompClearBtn${slot}`);
+    if (clearBtn) clearBtn.disabled = !charCompIds[slot];
+  }
+
+  function renderCharacterModule() {
+    updatePickerButtonDisplay("charMain", charMainId, "เลือกตัวละคร");
+    document.getElementById("charMainClearBtn").disabled = !charMainId;
+
+    const area = document.getElementById("charDetailsArea");
+    const character = charMainId ? charDatabase.find(c => c.id === charMainId) : null;
+
+    if (!character) {
+      area.innerHTML = "";
+      return;
+    }
+
+    if (!hasVariantData(character, charMainVariant)) {
+      charMainVariant = getFirstAvailableVariant(character, CHAR_TIERS, "evo");
+      charMainMysticStep = charMainVariant === "mystic" ? (charMainMysticStep || 1) : 0;
+    }
+
+    const vData = getVariantData(character, charMainVariant);
+    const currentSkills = getCharDisplayedSkillsForStep(character, charMainVariant, charMainMysticStep);
+    const costumes = Array.isArray(character.costumes) ? character.costumes : [];
+    const validCosIdx =
+      charMainCostumeIdx !== "" && Number(charMainCostumeIdx) >= 0 && Number(charMainCostumeIdx) < costumes.length
+        ? String(Number(charMainCostumeIdx))
+        : "";
+    charMainCostumeIdx = validCosIdx;
+    const selectedCostume = validCosIdx !== "" ? costumes[Number(validCosIdx)] : null;
+
+    const imgHtml = vData.image
+      ? `<img src="${escapeHtml(vData.image)}" alt="${escapeHtml(character.name)}" onerror="this.outerHTML='<span class=\'image-placeholder\'>ไม่มีรูป</span>'" />`
+      : `<span class="image-placeholder">ไม่มีรูป</span>`;
+
+    const costumeOptions =
+      `<option value="">${costumes.length === 0 ? "ไม่มีคอสตูม" : "คอสตูม"}</option>` +
+      costumes.map((c, i) => `<option value="${i}" ${validCosIdx === String(i) ? "selected" : ""}>${escapeHtml(c.costumeName)}</option>`).join("");
+
+    const tabsHtml = CHAR_TIERS.map(tKey => {
+      const hasData = hasVariantData(character, tKey);
+      const isActive = hasData && charMainVariant === tKey;
+      const label = getCharVariantLabelForStep(tKey, charMainMysticStep);
+      return `
+        <button type="button" class="variant-btn ${isActive ? "active" : ""} ${!hasData ? "is-disabled" : ""}" data-variant="${tKey}" ${!hasData ? 'disabled aria-disabled="true"' : ""} onclick="selectCharMainVariant('${tKey}')">${escapeHtml(label)}</button>
+      `;
+    }).join("");
+
+    const mainTableHtml = currentSkills.length === 0
+      ? `<div class="empty-variant-box">ไม่มีข้อมูลความสามารถสำหรับระดับ <strong>${escapeHtml(getCharVariantLabelForStep(charMainVariant, charMainMysticStep))}</strong></div>`
+      : renderStandardSkillTable(currentSkills);
+
+    const costumeHtml = selectedCostume
+      ? `
+        <div class="costume-section">
+          <h3 class="costume-heading">คอสตูม${escapeHtml(selectedCostume.costumeName)}</h3>
+          ${renderStandardSkillTable([selectedCostume])}
+        </div>
+      `
+      : "";
+
+    area.innerHTML = `
+      <div class="char-layout">
+        <div class="char-top-partition">
+          <div class="char-image-box">
+            <div class="char-image-frame">${imgHtml}</div>
+          </div>
+          <div class="char-meta-stack">
+            <div class="char-name-box"><h3 class="char-title">${escapeHtml(character.name)}</h3></div>
+            <div class="costume-control-group">
+              <select class="costume-select" onchange="onCharMainCostumeChange(this.value)" ${costumes.length === 0 ? "disabled" : ""}>
+                ${costumeOptions}
+              </select>
+              <button type="button" class="clear-btn" style="width:34px;height:34px;font-size:0.9rem;" title="ยกเลิกคอสตูม" onclick="onCharMainCostumeChange('')" ${validCosIdx === "" ? "disabled" : ""}>✕</button>
+            </div>
+            <div class="variant-tabs">${tabsHtml}</div>
+          </div>
+        </div>
+        <div>
+          ${mainTableHtml}
+          ${costumeHtml}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderCharComparisonTable() {
+    const wrap = document.getElementById("charComparisonTableWrap");
+    if (!wrap) return;
+
+    const c1 = charCompIds[1] ? charDatabase.find(c => c.id === charCompIds[1]) : null;
+    const c2 = charCompIds[2] ? charDatabase.find(c => c.id === charCompIds[2]) : null;
+
+    if (!c1 && !c2) {
+      wrap.innerHTML = `<div class="empty-state">กรุณาเลือกตัวละครอย่างน้อย 1 ตัวเพื่อเปรียบเทียบ</div>`;
+      return;
+    }
+
+    const buildHead = (slot, charObj, fallback) => {
+      if (!charObj) return `<span class="head-title">${escapeHtml(fallback)}</span>`;
+      if (!hasVariantData(charObj, charCompVariants[slot])) {
+        charCompVariants[slot] = getFirstAvailableVariant(charObj, CHAR_TIERS, "evo");
+        charCompMysticSteps[slot] = charCompVariants[slot] === "mystic" ? (charCompMysticSteps[slot] || 1) : 0;
+      }
+      const vKey = charCompVariants[slot] || "evo";
+      const step = charCompMysticSteps[slot] || 0;
+      const vData = getVariantData(charObj, vKey);
+      const thumb = vData.image
+        ? `<img class="head-thumb" src="${escapeHtml(vData.image)}" alt="${escapeHtml(charObj.name)}" onerror="this.outerHTML='<span class=\'head-thumb-placeholder\'>ไม่มีรูป</span>'" />`
+        : `<span class="head-thumb-placeholder">ไม่มีรูป</span>`;
+      const tabs = CHAR_TIERS.map(tKey => {
+        const hasData = hasVariantData(charObj, tKey);
+        const isActive = hasData && vKey === tKey;
+        return `<button type="button" class="variant-btn ${isActive ? "active" : ""} ${!hasData ? "is-disabled" : ""}" data-variant="${tKey}" ${!hasData ? "disabled" : ""} onclick="selectCharCompareVariant(${slot}, '${tKey}')">${escapeHtml(getCharVariantLabelForStep(tKey, step))}</button>`;
+      }).join("");
+      return `<div class="head-content"><span class="head-title">${escapeHtml(charObj.name)}</span>${thumb}<div class="variant-tabs">${tabs}</div></div>`;
+    };
+
+    const s1 = c1 ? getCharDisplayedSkillsForStep(c1, charCompVariants[1], charCompMysticSteps[1]).map((s, i) => ({ ...s, slotIndex: i + 1, norm: normalizeSkillText(s.desc) })) : [];
+    const s2 = c2 ? getCharDisplayedSkillsForStep(c2, charCompVariants[2], charCompMysticSteps[2]).map((s, i) => ({ ...s, slotIndex: i + 1, norm: normalizeSkillText(s.desc) })) : [];
+
+    wrap.innerHTML = buildComparisonHtml(
+      buildHead(1, c1, "ยังไม่ได้เลือกตัวละครคนที่ 1"),
+      buildHead(2, c2, "ยังไม่ได้เลือกตัวละครคนที่ 2"),
+      s1,
+      s2,
+      "ไม่มีข้อมูลความสามารถในระดับที่เลือก"
+    );
+  }
+
+  function findMatchingPendants(keyword) {
+    const q = keyword.trim().toLowerCase();
+    if (!q) return [];
+
+    return pendantDatabase.map(item => {
+      const nameMatch = (item.name || "").toLowerCase().includes(q);
+      let matchedVariant = null;
+      let matchedPreview = "";
+
+      for (const vKey of PENDANT_VARS) {
+        const found = getVariantData(item, vKey).skills.find(s =>
+          (s.desc || "").toLowerCase().includes(q) ||
+          String(s.growth || "").toLowerCase().includes(q) ||
+          String(s.percent || "").toLowerCase().includes(q)
+        );
+        if (found) {
+          matchedVariant = vKey;
+          matchedPreview = found.desc;
+          break;
+        }
+      }
+
+      if (!nameMatch && !matchedVariant) return null;
+      if (!matchedVariant) {
+        matchedVariant = PENDANT_VARS.find(v => getVariantData(item, v).skills.length > 0) || "normal";
+        const first = getVariantData(item, matchedVariant).skills[0];
+        matchedPreview = first ? first.desc : "";
+      }
+
+      return { pendant: item, suggestedVariant: matchedVariant, previewText: matchedPreview };
+    }).filter(Boolean);
+  }
+
+  function renderPendantSearchBox(target) {
+    const input = document.getElementById(target === "main" ? "pendantMainSearchInput" : `pendantCompSearchInput${target}`);
+    const box = document.getElementById(target === "main" ? "pendantMainSuggestions" : `pendantCompSuggestions${target}`);
+    if (!input || !box) return;
+
+    const q = input.value.trim();
+    if (!q) {
+      box.classList.remove("show");
+      return;
+    }
+
+    const matches = findMatchingPendants(q);
+    if (matches.length === 0) {
+      box.innerHTML = `<div class="suggestion-empty">ไม่พบจี้เครื่องรางที่ตรงกับ "${escapeHtml(q)}"</div>`;
+      box.classList.add("show");
+      return;
+    }
+
+    box.innerHTML = matches.map(m => {
+      const vLabel = PENDANT_VAR_LABELS[m.suggestedVariant] || "Normal";
+      const subText = m.previewText ? `[${vLabel}] ${m.previewText}` : `โหมด ${vLabel}`;
+      return `
+        <div class="suggestion-item" onclick="selectPendantFromSearch('${escapeJsAttr(String(target))}', '${escapeJsAttr(m.pendant.id)}', '${escapeJsAttr(m.suggestedVariant)}')">
+          <span class="suggestion-name">${escapeHtml(m.pendant.name)}</span>
+          <span class="suggestion-sub">${escapeHtml(subText)}</span>
+        </div>
+      `;
+    }).join("");
+    box.classList.add("show");
+  }
+
+  function selectPendantFromSearch(target, pendantId, variantKey) {
+    document.querySelectorAll(".suggestions-box").forEach(el => el.classList.remove("show"));
+    const pendant = pendantDatabase.find(p => p.id === pendantId);
+    if (!pendant) return;
+
+    const nextVar = PENDANT_VARS.includes(variantKey) ? variantKey : "normal";
+    if (target === "main") {
+      document.getElementById("pendantMainSearchInput").value = pendant.name;
+      pendantMainId = pendant.id;
+      pendantMainVariant = nextVar;
+      renderPendantModule();
+    } else {
+      const slot = Number(target);
+      document.getElementById(`pendantCompSearchInput${slot}`).value = pendant.name;
+      pendantCompIds[slot] = pendant.id;
+      pendantCompVariants[slot] = nextVar;
+      updatePendantCompareControls(slot);
+      renderPendantComparisonTable();
+    }
+  }
+
+  function triggerPendantSearch(target) {
+    const input = document.getElementById(target === "main" ? "pendantMainSearchInput" : `pendantCompSearchInput${target}`);
+    const matches = findMatchingPendants(input ? input.value : "");
+    if (matches.length > 0) {
+      selectPendantFromSearch(target, matches[0].pendant.id, matches[0].suggestedVariant);
+    } else {
+      renderPendantSearchBox(target);
+    }
+  }
+
+  function handlePendantSearchKey(event, target) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      triggerPendantSearch(target);
+    } else if (event.key === "Escape") {
+      closeAllPopups();
+    }
+  }
+
+  function applyPendantMainSelection(pendantId) {
+    const pendant = pendantDatabase.find(p => p.id === pendantId);
+    if (!pendant) return;
+    pendantMainId = pendant.id;
+    document.getElementById("pendantMainSearchInput").value = pendant.name;
+    if (getVariantData(pendant, pendantMainVariant).skills.length === 0) {
+      const firstValid = PENDANT_VARS.find(v => getVariantData(pendant, v).skills.length > 0);
+      if (firstValid) pendantMainVariant = firstValid;
+    }
+    renderPendantModule();
+  }
+
+  function clearPendantMain() {
+    pendantMainId = "";
+    pendantMainVariant = "normal";
+    document.getElementById("pendantMainSearchInput").value = "";
+    renderPendantModule();
+  }
+
+  function selectPendantMainVariant(vKey) {
+    if (!PENDANT_VARS.includes(vKey)) return;
+    pendantMainVariant = vKey;
+    renderPendantModule();
+  }
+
+  function togglePendantCompare() {
+    isPendantCompareOpen = !isPendantCompareOpen;
+    const btn = document.getElementById("pendantCompareToggleBtn");
+    const box = document.getElementById("pendantCompareBox");
+    if (btn) {
+      btn.classList.toggle("is-open", isPendantCompareOpen);
+      btn.textContent = isPendantCompareOpen ? "ปิดการเปรียบเทียบ" : "เปรียบเทียบจี้";
+    }
+    if (box) {
+      box.classList.toggle("is-hidden", !isPendantCompareOpen);
+    }
+    if (isPendantCompareOpen) {
+      updatePendantCompareControls(1);
+      updatePendantCompareControls(2);
+      renderPendantComparisonTable();
+    }
+  }
+
+  function applyPendantCompareSelection(slot, pendantId) {
+    const pendant = pendantDatabase.find(p => p.id === pendantId);
+    if (!pendant) return;
+    pendantCompIds[slot] = pendant.id;
+    document.getElementById(`pendantCompSearchInput${slot}`).value = pendant.name;
+    if (getVariantData(pendant, pendantCompVariants[slot]).skills.length === 0) {
+      const firstValid = PENDANT_VARS.find(v => getVariantData(pendant, v).skills.length > 0);
+      if (firstValid) pendantCompVariants[slot] = firstValid;
+    }
+    updatePendantCompareControls(slot);
+    renderPendantComparisonTable();
+  }
+
+  function clearPendantCompareSlot(slot) {
+    pendantCompIds[slot] = "";
+    pendantCompVariants[slot] = "normal";
+    document.getElementById(`pendantCompSearchInput${slot}`).value = "";
+    updatePendantCompareControls(slot);
+    renderPendantComparisonTable();
+  }
+
+  function selectPendantCompareVariant(slot, vKey) {
+    if (!PENDANT_VARS.includes(vKey)) return;
+    pendantCompVariants[slot] = vKey;
+    renderPendantComparisonTable();
+  }
+
+  function updatePendantCompareControls(slot) {
+    updatePickerButtonDisplay(`pendantComp${slot}`, pendantCompIds[slot], "เลือกจี้");
+    const clearBtn = document.getElementById(`pendantCompClearBtn${slot}`);
+    if (clearBtn) clearBtn.disabled = !pendantCompIds[slot];
+  }
+
+  function renderPendantModule() {
+    updatePickerButtonDisplay("pendantMain", pendantMainId, "เลือกจี้");
+    document.getElementById("pendantMainClearBtn").disabled = !pendantMainId;
+
+    const area = document.getElementById("pendantDetailsArea");
+    const pendant = pendantMainId ? pendantDatabase.find(p => p.id === pendantMainId) : null;
+
+    if (!pendant) {
+      area.innerHTML = "";
+      return;
+    }
+
+    const vData = getVariantData(pendant, pendantMainVariant);
+    const imgHtml = vData.image
+      ? `<img src="${escapeHtml(vData.image)}" alt="${escapeHtml(pendant.name)}" onerror="this.outerHTML='<span class=\'image-placeholder\'>ไม่มีรูป</span>'" />`
+      : `<span class="image-placeholder">ไม่มีรูป</span>`;
+
+    const tabsHtml = PENDANT_VARS.map(vKey => {
+      const hasData = getVariantData(pendant, vKey).skills.length > 0;
+      const isActive = pendantMainVariant === vKey;
+      return `<button type="button" class="variant-btn ${isActive ? "active" : ""} ${!hasData ? "no-data" : ""}" data-variant="${vKey}" onclick="selectPendantMainVariant('${vKey}')">${PENDANT_VAR_LABELS[vKey]}</button>`;
+    }).join("");
+
+    const headerBar = `
+      <div class="pendant-header-bar">
+        <div class="pendant-showcase">
+          <div class="pendant-thumb-box">${imgHtml}</div>
+          <div class="pendant-name-box"><h3 class="pendant-title">${escapeHtml(pendant.name)}</h3></div>
+        </div>
+        <div class="variant-tabs">${tabsHtml}</div>
+      </div>
+    `;
+
+    if (vData.skills.length === 0) {
+      area.innerHTML = `${headerBar}<div class="empty-variant-box">ไม่มีข้อมูลความสามารถสำหรับโหมด <strong>${escapeHtml(PENDANT_VAR_LABELS[pendantMainVariant])}</strong></div>`;
+      return;
+    }
+
+    area.innerHTML = `${headerBar}${renderStandardSkillTable(vData.skills)}`;
+  }
+
+  function renderPendantComparisonTable() {
+    const wrap = document.getElementById("pendantComparisonTableWrap");
+    if (!wrap) return;
+
+    const p1 = pendantCompIds[1] ? pendantDatabase.find(p => p.id === pendantCompIds[1]) : null;
+    const p2 = pendantCompIds[2] ? pendantDatabase.find(p => p.id === pendantCompIds[2]) : null;
+
+    if (!p1 && !p2) {
+      wrap.innerHTML = `<div class="empty-state">กรุณาเลือกจี้เครื่องรางอย่างน้อย 1 ชิ้นเพื่อดูข้อมูล</div>`;
+      return;
+    }
+
+    const buildHead = (slot, pObj, fallback) => {
+      if (!pObj) return `<span class="head-title">${escapeHtml(fallback)}</span>`;
+      const vKey = pendantCompVariants[slot] || "normal";
+      const vData = getVariantData(pObj, vKey);
+      const thumb = vData.image
+        ? `<img class="head-thumb" src="${escapeHtml(vData.image)}" alt="${escapeHtml(pObj.name)}" onerror="this.outerHTML='<span class=\'head-thumb-placeholder\'>ไม่มีรูป</span>'" />`
+        : `<span class="head-thumb-placeholder">ไม่มีรูป</span>`;
+      const tabs = PENDANT_VARS.map(tKey => {
+        const hasData = getVariantData(pObj, tKey).skills.length > 0;
+        const isActive = vKey === tKey;
+        return `<button type="button" class="variant-btn ${isActive ? "active" : ""} ${!hasData ? "no-data" : ""}" data-variant="${tKey}" onclick="selectPendantCompareVariant(${slot}, '${tKey}')">${PENDANT_VAR_LABELS[tKey]}</button>`;
+      }).join("");
+      return `<div class="head-content"><span class="head-title">${escapeHtml(pObj.name)}</span>${thumb}<div class="variant-tabs">${tabs}</div></div>`;
+    };
+
+    const s1 = p1 ? getVariantData(p1, pendantCompVariants[1]).skills.map((s, i) => ({ ...s, slotIndex: i + 1, norm: normalizeSkillText(s.desc) })) : [];
+    const s2 = p2 ? getVariantData(p2, pendantCompVariants[2]).skills.map((s, i) => ({ ...s, slotIndex: i + 1, norm: normalizeSkillText(s.desc) })) : [];
+
+    wrap.innerHTML = buildComparisonHtml(
+      buildHead(1, p1, "ยังไม่ได้เลือกจี้ชิ้นที่ 1"),
+      buildHead(2, p2, "ยังไม่ได้เลือกจี้ชิ้นที่ 2"),
+      s1,
+      s2,
+      "ไม่มีข้อมูลความสามารถในโหมดที่เลือก"
+    );
+  }
+
+  function buildComparisonHtml(head1, head2, skills1, skills2, emptyMsg) {
+    const renderCols = (skillObj, isSlot1End) => {
+      const endCls = isSlot1End ? "slot-1-end" : "";
+      if (!skillObj) {
+        return `
+          <td><span class="empty-cell-dash">-</span></td>
+          <td style="text-align:center;"><span class="empty-cell-dash">-</span></td>
+          <td class="${endCls}" style="text-align:center;"><span class="empty-cell-dash">-</span></td>
+        `;
+      }
+      const pctStr = String(skillObj.percent || "ไม่ระบุเปอร์เซ็นต์");
+      const isNoPct = pctStr === "ไม่ระบุเปอร์เซ็นต์";
+      const growthInfo = formatGrowthValue(skillObj.growth);
+      return `
+        <td><span style="color:var(--muted);font-weight:600;margin-right:4px;">[${skillObj.slotIndex}]</span>${escapeHtml(skillObj.desc)}</td>
+        <td style="text-align:center;"><span class="percent-badge ${isNoPct ? "percent-none" : ""}">${escapeHtml(pctStr)}</span></td>
+        <td class="${endCls}" style="text-align:center;"><span class="growth-badge ${growthInfo.isEmpty ? "growth-empty" : ""}">${escapeHtml(growthInfo.text)}</span></td>
+      `;
+    };
+
+    const usedRight = new Set();
+    const matched = [];
+    const leftOnly = [];
+
+    skills1.forEach(s1 => {
+      if (!s1.norm) {
+        leftOnly.push(s1);
+        return;
+      }
+      const idx2 = skills2.findIndex((s2, i) => !usedRight.has(i) && s2.norm === s1.norm);
+      if (idx2 !== -1) {
+        usedRight.add(idx2);
+        matched.push({ left: s1, right: skills2[idx2] });
+      } else {
+        leftOnly.push(s1);
+      }
+    });
+
+    const rightOnly = skills2.filter((_, i) => !usedRight.has(i));
+    let bodyHtml = "";
+
+    matched.forEach(pair => {
+      bodyHtml += `<tr class="matched-row">${renderCols(pair.left, true)}${renderCols(pair.right, false)}</tr>`;
+    });
+
+    const diffCount = Math.max(leftOnly.length, rightOnly.length);
+    if (diffCount > 0) {
+      bodyHtml += `<tr class="diff-section-row"><td colspan="6">สกิลที่แตกต่าง</td></tr>`;
+      for (let i = 0; i < diffCount; i++) {
+        bodyHtml += `<tr>${renderCols(leftOnly[i] || null, true)}${renderCols(rightOnly[i] || null, false)}</tr>`;
+      }
+    }
+
+    return `
+      <table class="compare-table">
+        <colgroup>
+          <col style="width:28%;" /><col style="width:11%;" /><col style="width:11%;" />
+          <col style="width:28%;" /><col style="width:11%;" /><col style="width:11%;" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th colspan="3" class="item-head slot-1">${head1}</th>
+            <th colspan="3" class="item-head">${head2}</th>
+          </tr>
+          <tr>
+            <th class="sub-col-head col-skill">สกิล</th>
+            <th class="sub-col-head">%</th>
+            <th class="sub-col-head slot-1-end">เติบโต</th>
+            <th class="sub-col-head col-skill">สกิล</th>
+            <th class="sub-col-head">%</th>
+            <th class="sub-col-head">เติบโต</th>
+          </tr>
+        </thead>
+        <tbody>${bodyHtml || `<tr><td colspan="6" class="empty-state">${escapeHtml(emptyMsg)}</td></tr>`}</tbody>
+      </table>
+    `;
+  }
+
+  function collectSetZonesData() {
+    const zones = [];
+    let totalSkills = 0;
+
+    const charObj = charDatabase.find(c => c.id === setState.character.id) || null;
+    if (charObj) {
+      const tKey = setState.character.tier;
+      const vData = getVariantData(charObj, tKey);
+      const skills = [...getCharDisplayedSkillsForStep(charObj, tKey, setMysticStep)];
+      const costumes = Array.isArray(charObj.costumes) ? charObj.costumes : [];
+      let cosName = "";
+      if (setState.character.costumeIndex !== "" && costumes[Number(setState.character.costumeIndex)]) {
+        const cos = costumes[Number(setState.character.costumeIndex)];
+        cosName = cos.costumeName;
+        skills.push({ desc: cos.desc, percent: cos.percent, growth: cos.growth });
+      }
+      if (skills.length > 0) {
+        totalSkills += skills.length;
+        zones.push({
+          zoneTitle: `ตัวละคร ${getCharVariantLabelForStep(tKey, setMysticStep)}`,
+          itemName: charObj.name,
+          costumeName: cosName,
+          imgUrl: vData.image,
+          fallbackLabel: "ตัวละคร",
+          skills
+        });
+      }
+    }
+
+    setState.pendants.forEach((slot, idx) => {
+      const pObj = pendantDatabase.find(p => p.id === slot.id) || null;
+      if (!pObj) return;
+      const vData = getVariantData(pObj, slot.variant);
+      if (!Array.isArray(vData.skills) || vData.skills.length === 0) return;
+      totalSkills += vData.skills.length;
+      const suffix = slot.variant === "normal" ? "" : ` ${PENDANT_VAR_LABELS[slot.variant]}`;
+      zones.push({
+        zoneTitle: `จี้ที่ ${idx + 1}${suffix}`,
+        itemName: pObj.name,
+        costumeName: "",
+        imgUrl: vData.image,
+        fallbackLabel: `จี้ที่ ${idx + 1}`,
+        skills: vData.skills
+      });
+    });
+
+    return { charObj, zones, totalSkills };
+  }
+
+  function renderSetModule() {
+    const charObj = charDatabase.find(c => c.id === setState.character.id) || null;
+    updatePickerButtonDisplay("setChar", setState.character.id, "-- เลือกตัวละคร --");
+    document.getElementById("setClearCharBtn").disabled = !setState.character.id;
+
+    const subControls = document.getElementById("setCharSubControls");
+    const tierGroup = document.getElementById("setCharTierGroup");
+    const costumePicker = document.getElementById("setCostumePicker");
+    const costumeSelect = document.getElementById("setCostumeSelect");
+    const clearCostumeBtn = document.getElementById("setClearCostumeBtn");
+    const charThumb = document.getElementById("setCharThumb");
+
+    if (!charObj) {
+      subControls.classList.add("is-hidden");
+      costumePicker.classList.add("is-hidden");
+      charThumb.innerHTML = `<span class="empty-thumb">ตัวละคร</span>`;
+    } else {
+      subControls.classList.remove("is-hidden");
+      costumePicker.classList.remove("is-hidden");
+
+      if (!hasVariantData(charObj, setState.character.tier)) {
+        setState.character.tier = getFirstAvailableVariant(charObj, CHAR_TIERS, "evo");
+        setMysticStep = setState.character.tier === "mystic" ? (setMysticStep || 1) : 0;
+      }
+
+      tierGroup.innerHTML = CHAR_TIERS.map(tKey => {
+        const hasData = hasVariantData(charObj, tKey);
+        const isActive = hasData && setState.character.tier === tKey;
+        return `
+          <button type="button" class="tier-btn ${isActive ? "active" : ""} ${!hasData ? "is-disabled" : ""}" data-tier="${tKey}" ${!hasData ? 'disabled aria-disabled="true"' : ""} onclick="onSetCharTierClick('${tKey}')">${escapeHtml(getCharVariantLabelForStep(tKey, setMysticStep))}</button>
+        `;
+      }).join("");
+
+      const vData = getVariantData(charObj, setState.character.tier);
+      charThumb.innerHTML = vData.image
+        ? `<img src="${escapeHtml(vData.image)}" alt="${escapeHtml(charObj.name)}" onerror="this.outerHTML='<span class=\'empty-thumb\'>ไม่มีรูป</span>'" />`
+        : `<span class="empty-thumb">ไม่มีรูป</span>`;
+
+      const costumes = Array.isArray(charObj.costumes) ? charObj.costumes : [];
+      const validCos =
+        setState.character.costumeIndex !== "" && Number(setState.character.costumeIndex) >= 0 && Number(setState.character.costumeIndex) < costumes.length
+          ? String(Number(setState.character.costumeIndex))
+          : "";
+      setState.character.costumeIndex = validCos;
+
+      costumeSelect.disabled = costumes.length === 0;
+      clearCostumeBtn.disabled = validCos === "";
+      costumeSelect.innerHTML =
+        `<option value="">${costumes.length === 0 ? "ไม่มีคอสตูม" : "ไม่เลือกคอสตูม"}</option>` +
+        costumes.map((cos, i) => `<option value="${i}" ${validCos === String(i) ? "selected" : ""}>${escapeHtml(cos.costumeName)}</option>`).join("");
+    }
+
+    const grid = document.getElementById("setPendantsGrid");
+    grid.innerHTML = setState.pendants.map((slot, idx) => {
+      const pObj = pendantDatabase.find(p => p.id === slot.id) || null;
+      const vData = pObj ? getVariantData(pObj, slot.variant) : { image: "", skills: [] };
+      const thumbHtml = pObj && vData.image
+        ? `<img src="${escapeHtml(vData.image)}" alt="${escapeHtml(pObj.name)}" onerror="this.outerHTML='<span class=\'empty-thumb\'>ไม่มีรูป</span>'" />`
+        : `<span class="empty-thumb">จี้ ${idx + 1}</span>`;
+
+      const varBtns = PENDANT_VARS.map(vKey => {
+        const hasData = pObj ? getVariantData(pObj, vKey).skills.length > 0 : false;
+        const isActive = slot.variant === vKey;
+        return `<button type="button" class="pvar-btn ${isActive ? "active" : ""} ${pObj && !hasData ? "no-data" : ""}" data-pvar="${vKey}" onclick="onSetPendantVarClick(${idx}, '${vKey}')">${PENDANT_VAR_LABELS[vKey]}</button>`;
+      }).join("");
+
+      const popupKey = `setP${idx}`;
+      return `
+        <div class="pendant-slot-card">
+          <div class="pendant-slot-thumb">${thumbHtml}</div>
+          <div class="pendant-slot-body">
+            <div class="slot-badge-row">
+              <span class="slot-title">จี้ที่ ${idx + 1}</span>
+              <div class="pendant-var-group">${varBtns}</div>
+            </div>
+            <div class="search-wrapper" style="margin-bottom:0;" id="setPSearchWrap_${idx}">
+              <input id="setPSearchInput_${idx}" class="search-input" style="padding:7px 10px;font-size:0.84rem;" type="text" placeholder="พิมพ์ค้นหาชื่อจี้ หรือสกิล..." autocomplete="off" value="${pObj ? escapeHtml(pObj.name) : ""}" oninput="renderSetPendantSuggestions(${idx})" onfocus="renderSetPendantSuggestions(${idx})" onkeydown="handleSetSearchEnter(event, 'p${idx}')" />
+              <div id="setPSuggestions_${idx}" class="suggestions-box"></div>
+            </div>
+            <div class="select-row">
+              <div class="picker-wrapper" id="pickerWrap_${popupKey}">
+                <button id="pickerBtn_${popupKey}" type="button" class="picker-trigger-btn" style="min-height:34px;padding:5px 10px;font-size:0.84rem;" onclick="toggleItemPopup('${popupKey}')">
+                  <span class="picker-btn-left"><span class="picker-btn-text">-- เลือกจี้เครื่องราง --</span></span>
+                  <span class="picker-btn-caret">▼</span>
+                </button>
+                <div id="pickerPopup_${popupKey}" class="picker-popup">
+                  <div class="popup-header">
+                    <span>เลือกจี้ที่ ${idx + 1}</span>
+                    <button type="button" class="popup-close-btn" onclick="closeItemPopup('${popupKey}')">ปิด ✕</button>
+                  </div>
+                  <div class="popup-body">
+                    <div id="popupList_${popupKey}" class="popup-list"></div>
+                    <div class="popup-scroll-controls">
+                      <button type="button" class="popup-arrow-btn" onclick="scrollItemPopup('${popupKey}', -1)">▲</button>
+                      <button type="button" class="popup-arrow-btn" onclick="scrollItemPopup('${popupKey}', 1)">▼</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <button type="button" class="clear-btn" style="width:32px;height:32px;font-size:0.84rem;" onclick="clearSetPendant(${idx})" ${!slot.id ? "disabled" : ""}>✕</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    setState.pendants.forEach((_, idx) => updatePickerButtonDisplay(`setP${idx}`, setState.pendants[idx].id, "-- เลือกจี้เครื่องราง --"));
+    renderSetSkillsPart();
+  }
+
+  function onSetCharSelect(charId) {
+    setState.character.id = charId;
+    setState.character.costumeIndex = "";
+    setMysticStep = 0;
+    const charObj = charDatabase.find(c => c.id === charId);
+    if (charObj) {
+      document.getElementById("setCharSearchInput").value = charObj.name;
+      if (!hasVariantData(charObj, setState.character.tier)) {
+        setState.character.tier = getFirstAvailableVariant(charObj, CHAR_TIERS, "evo");
+      }
+      if (setState.character.tier === "mystic") setMysticStep = 1;
+    } else {
+      document.getElementById("setCharSearchInput").value = "";
+    }
+    renderSetModule();
+  }
+
+  function onSetCharTierClick(tKey) {
+    const charObj = charDatabase.find(c => c.id === setState.character.id);
+    if (!charObj || !hasVariantData(charObj, tKey)) return;
+
+    if (tKey === "mystic") {
+      if (setState.character.tier !== "mystic" || setMysticStep === 0) {
+        setState.character.tier = "mystic";
+        setMysticStep = 1;
+      } else {
+        setMysticStep = setMysticStep === 1 ? 2 : 1;
+      }
+    } else {
+      setState.character.tier = tKey;
+      setMysticStep = 0;
+    }
+    renderSetModule();
+  }
+
+  function onSetCostumeSelect(idxStr) {
+    setState.character.costumeIndex = idxStr;
+    renderSetModule();
+  }
+
+  function clearSetChar() {
+    setState.character = { id: "", tier: "evo", costumeIndex: "" };
+    setMysticStep = 0;
+    document.getElementById("setCharSearchInput").value = "";
+    renderSetModule();
+  }
+
+  function onSetPendantSelect(pIdx, pendantId) {
+    setState.pendants[pIdx].id = pendantId;
+    const pObj = pendantDatabase.find(p => p.id === pendantId);
+    if (pObj && getVariantData(pObj, setState.pendants[pIdx].variant).skills.length === 0) {
+      const firstValid = PENDANT_VARS.find(v => getVariantData(pObj, v).skills.length > 0);
+      if (firstValid) setState.pendants[pIdx].variant = firstValid;
+    }
+    renderSetModule();
+  }
+
+  function onSetPendantVarClick(pIdx, vKey) {
+    setState.pendants[pIdx].variant = vKey;
+    renderSetModule();
+  }
+
+  function clearSetPendant(pIdx) {
+    setState.pendants[pIdx] = { id: "", variant: "normal" };
+    renderSetModule();
+  }
+
+  function resetSetBuild() {
+    setState.character = { id: "", tier: "evo", costumeIndex: "" };
+    setMysticStep = 0;
+    setState.pendants = [
+      { id: "", variant: "normal" },
+      { id: "", variant: "normal" },
+      { id: "", variant: "normal" },
+      { id: "", variant: "normal" }
+    ];
+    document.getElementById("setCharSearchInput").value = "";
+    renderSetModule();
+  }
+
+  function renderSetCharSuggestions() {
+    const input = document.getElementById("setCharSearchInput");
+    const box = document.getElementById("setCharSuggestions");
+    const q = input.value.trim().toLowerCase();
+    if (!q) { box.classList.remove("show"); return; }
+
+    const matches = findMatchingCharacters(q);
+    if (matches.length === 0) {
+      box.innerHTML = `<div class="suggestion-empty">ไม่พบตัวละครที่ตรงกับ "${escapeHtml(q)}"</div>`;
+      box.classList.add("show");
+      return;
+    }
+    box.innerHTML = matches.map(m => `
+      <div class="suggestion-item" onclick="applySetCharSuggestion('${escapeJsAttr(m.character.id)}', '${escapeJsAttr(m.suggestedVariant)}', '${escapeJsAttr(m.suggestedCostumeIdx)}', '${escapeJsAttr(m.character.name)}')">
+        <span class="suggestion-name">${escapeHtml(m.character.name)}</span>
+        <span class="suggestion-sub">${escapeHtml(`${CHAR_TIER_LABELS[m.suggestedVariant]} ${m.previewText}`)}</span>
+      </div>
+    `).join("");
+    box.classList.add("show");
+  }
+
+  function applySetCharSuggestion(id, tier, costumeIdx, name) {
+    const nextTier = tier || "evo";
+    setState.character.id = id;
+    setState.character.tier = nextTier;
+    setMysticStep = nextTier === "mystic" ? 1 : 0;
+    setState.character.costumeIndex = costumeIdx || "";
+    document.getElementById("setCharSearchInput").value = name;
+    document.getElementById("setCharSuggestions").classList.remove("show");
+    renderSetModule();
+  }
+
+  function renderSetPendantSuggestions(pIdx) {
+    const input = document.getElementById(`setPSearchInput_${pIdx}`);
+    const box = document.getElementById(`setPSuggestions_${pIdx}`);
+    if (!input || !box) return;
+    const q = input.value.trim().toLowerCase();
+    if (!q) { box.classList.remove("show"); return; }
+
+    const matches = findMatchingPendants(q);
+    if (matches.length === 0) {
+      box.innerHTML = `<div class="suggestion-empty">ไม่พบจี้ที่ตรงกับ "${escapeHtml(q)}"</div>`;
+      box.classList.add("show");
+      return;
+    }
+    box.innerHTML = matches.map(m => `
+      <div class="suggestion-item" onclick="applySetPendantSuggestion(${pIdx}, '${escapeJsAttr(m.pendant.id)}', '${escapeJsAttr(m.suggestedVariant)}')">
+        <span class="suggestion-name">${escapeHtml(m.pendant.name)}</span>
+        <span class="suggestion-sub">${escapeHtml(`[${PENDANT_VAR_LABELS[m.suggestedVariant]}] ${m.previewText}`)}</span>
+      </div>
+    `).join("");
+    box.classList.add("show");
+  }
+
+  function applySetPendantSuggestion(pIdx, id, variant) {
+    setState.pendants[pIdx].id = id;
+    setState.pendants[pIdx].variant = variant || "normal";
+    renderSetModule();
+  }
+
+  function handleSetSearchEnter(event, target) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      if (target === "char") {
+        const q = document.getElementById("setCharSearchInput").value.trim().toLowerCase();
+        const m = findMatchingCharacters(q);
+        if (m.length > 0) applySetCharSuggestion(m[0].character.id, m[0].suggestedVariant, m[0].suggestedCostumeIdx, m[0].character.name);
+      } else {
+        const pIdx = Number(target.replace("p", ""));
+        const q = document.getElementById(`setPSearchInput_${pIdx}`).value.trim().toLowerCase();
+        const m = findMatchingPendants(q);
+        if (m.length > 0) applySetPendantSuggestion(pIdx, m[0].pendant.id, m[0].suggestedVariant);
+      }
+    } else if (event.key === "Escape") {
+      closeAllPopups();
+    }
+  }
+
+  function renderSetSkillsPart() {
+    const sec = document.getElementById("setSkillsSection");
+    const badge = document.getElementById("setSkillsCountBadge");
+    const wrap = document.getElementById("setSkillsTableWrap");
+    if (!sec || !badge || !wrap) return;
+
+    const { zones, totalSkills } = collectSetZonesData();
+    if (totalSkills === 0) {
+      sec.classList.add("is-hidden");
+      wrap.innerHTML = "";
+      badge.textContent = "0 สกิล";
+      return;
+    }
+
+    let allRows = "";
+    const counter = { count: 0 };
+
+    zones.forEach(z => {
+      const thumbHtml = z.imgUrl
+        ? `<div class="group-thumb-box"><img src="${escapeHtml(z.imgUrl)}" alt="${escapeHtml(z.itemName)}" onerror="this.outerHTML='<span class=\'empty-thumb\'>-</span>'" /></div>`
+        : `<div class="group-thumb-box"><span class="empty-thumb">${escapeHtml(z.fallbackLabel)}</span></div>`;
+
+      const zoneCell = `
+        <td class="col-zone-cell" rowspan="${z.skills.length}">
+          <div class="zone-badge-stack">
+            ${thumbHtml}
+            <span class="zone-caption-title">${escapeHtml(z.zoneTitle)}</span>
+            <span class="zone-caption-name">${escapeHtml(z.itemName)}</span>
+            ${z.costumeName ? `<span class="zone-caption-costume">คอส: ${escapeHtml(z.costumeName)}</span>` : ""}
+          </div>
+        </td>
+      `;
+
+      allRows += z.skills.map((sk, idx) => {
+        const pctRaw = String(sk.percent || "ไม่ระบุเปอร์เซ็นต์");
+        const isNoPct = pctRaw === "ไม่ระบุเปอร์เซ็นต์";
+        const growthInfo = formatGrowthValue(sk.growth);
+        const isAlt = (counter.count++) % 2 === 1;
+        return `
+          <tr class="row-skill-item ${isAlt ? "alt-row" : ""}">
+            ${idx === 0 ? zoneCell : ""}
+            <td class="skill-desc-cell">${escapeHtml(sk.desc)}</td>
+            <td class="col-percent-cell"><span class="percent-badge ${isNoPct ? "percent-none" : ""}">${escapeHtml(pctRaw)}</span></td>
+            <td class="col-growth-cell"><span class="growth-badge ${growthInfo.isEmpty ? "growth-empty" : ""}">${escapeHtml(growthInfo.text)}</span></td>
+          </tr>
+        `;
+      }).join("");
+    });
+
+    sec.classList.remove("is-hidden");
+    badge.textContent = `${totalSkills} สกิล`;
+    wrap.innerHTML = `
+      <table class="combined-skill-table">
+        <thead>
+          <tr>
+            <th class="col-zone-cell"></th>
+            <th style="text-align:center;">ความสามารถ</th>
+            <th class="col-percent-cell">%</th>
+            <th class="col-growth-cell">เติบโต</th>
+          </tr>
+        </thead>
+        <tbody>${allRows}</tbody>
+      </table>
+    `;
+  }
+
+  function loadImageFromBlobUrl(blobUrl, timeoutMs = 6500) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      const timer = setTimeout(() => {
+        URL.revokeObjectURL(blobUrl);
+        resolve(null);
+      }, timeoutMs);
+      img.onload = () => {
+        clearTimeout(timer);
+        URL.revokeObjectURL(blobUrl);
+        resolve(img);
+      };
+      img.onerror = () => {
+        clearTimeout(timer);
+        URL.revokeObjectURL(blobUrl);
+        resolve(null);
+      };
+      img.src = blobUrl;
+    });
+  }
+
+  async function loadImageCorsSafe(url, timeoutMs = 6500) {
+    const cleanUrl = String(url || "").trim();
+    if (!cleanUrl) return null;
+    if (corsImageCache.has(cleanUrl)) return corsImageCache.get(cleanUrl);
+
+    const promise = (async () => {
+      const directImg = await new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        const timer = setTimeout(() => resolve(null), timeoutMs);
+        img.onload = () => {
+          clearTimeout(timer);
+          resolve(img);
+        };
+        img.onerror = () => {
+          clearTimeout(timer);
+          resolve(null);
+        };
+        img.src = cleanUrl;
+      });
+      if (directImg) return directImg;
+
+      try {
+        const res = await fetch(cleanUrl, { mode: "cors", credentials: "omit" });
+        if (res.ok) {
+          const blob = await res.blob();
+          const blobUrl = URL.createObjectURL(blob);
+          const blobImg = await loadImageFromBlobUrl(blobUrl, timeoutMs);
+          if (blobImg) return blobImg;
+        }
+      } catch (_) {}
+
+      return null;
+    })();
+
+    corsImageCache.set(cleanUrl, promise);
+    return promise;
+  }
+
+  function wrapCanvasTextLines(ctx, text, maxWidth) {
+    const raw = String(text || "").trim();
+    if (!raw) return ["-"];
+
+    const paragraphs = raw.split(/\r?\n/);
+    const lines = [];
+
+    paragraphs.forEach(para => {
+      const tokens = para.split(/(\s+)/).filter(Boolean);
+      let current = "";
+
+      tokens.forEach(token => {
+        const testLine = current + token;
+        if (ctx.measureText(testLine).width <= maxWidth || !current) {
+          current = testLine;
+        } else {
+          lines.push(current.trim());
+          if (ctx.measureText(token).width > maxWidth) {
+            let chunk = "";
+            for (const ch of token) {
+              if (ctx.measureText(chunk + ch).width <= maxWidth || !chunk) {
+                chunk += ch;
+              } else {
+                lines.push(chunk);
+                chunk = ch;
+              }
+            }
+            current = chunk;
+          } else {
+            current = token.trimStart();
+          }
+        }
+      });
+
+      if (current.trim()) lines.push(current.trim());
+    });
+
+    return lines.length > 0 ? lines : ["-"];
+  }
+
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    const radius = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.arcTo(x + w, y, x + w, y + h, radius);
+    ctx.arcTo(x + w, y + h, x, y + h, radius);
+    ctx.arcTo(x, y + h, x, y, radius);
+    ctx.arcTo(x, y, x + w, y, radius);
+    ctx.closePath();
+  }
+
+  function drawImageContain(ctx, img, x, y, w, h, fallbackLabel) {
+    drawRoundedRect(ctx, x, y, w, h, 10);
+    ctx.fillStyle = "#216170";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.28)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    if (img && img.naturalWidth > 0 && img.naturalHeight > 0) {
+      const pad = 6;
+      const availW = w - pad * 2;
+      const availH = h - pad * 2;
+      const scale = Math.min(availW / img.naturalWidth, availH / img.naturalHeight);
+      const dw = img.naturalWidth * scale;
+      const dh = img.naturalHeight * scale;
+      const dx = x + (w - dw) / 2;
+      const dy = y + (h - dh) / 2;
+      ctx.drawImage(img, dx, dy, dw, dh);
+    } else {
+      ctx.fillStyle = "#e0f4f8";
+      ctx.font = "700 14px 'Segoe UI', Tahoma, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(fallbackLabel || "ไม่มีรูป", x + w / 2, y + h / 2);
+    }
+  }
+
+  function drawPillBadge(ctx, text, cx, cy, bgColor, borderColor, textColor, fontSize = 16) {
+    ctx.save();
+    ctx.font = `700 ${fontSize}px 'Segoe UI', Tahoma, sans-serif`;
+    const label = String(text || "-");
+    const padX = 12;
+    const textW = ctx.measureText(label).width;
+    const pillW = Math.max(58, textW + padX * 2);
+    const pillH = fontSize + 14;
+    const x = cx - pillW / 2;
+    const y = cy - pillH / 2;
+
+    drawRoundedRect(ctx, x, y, pillW, pillH, pillH / 2);
+    ctx.fillStyle = bgColor;
+    ctx.fill();
+    ctx.strokeStyle = borderColor;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = textColor;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(label, cx, cy + 0.5);
+    ctx.restore();
+  }
+
+  function setExportDownloadButtonsDisabled(disabled) {
+    ["exportDownloadBtn", "exportDownloadBtnBottom"].forEach(id => {
+      const btn = document.getElementById(id);
+      if (btn) btn.disabled = disabled;
+    });
+  }
+
+  function closeSetExportModal() {
+    const modal = document.getElementById("setExportModal");
+    if (modal) modal.classList.add("is-hidden");
+  }
+
+  function downloadSetExportImage() {
+    if (!latestExportDataUrl) return;
+    const link = document.createElement("a");
+    link.href = latestExportDataUrl;
+    link.download = latestExportFileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  async function openSetExportModal() {
+    const { charObj, zones, totalSkills } = collectSetZonesData();
+    const modal = document.getElementById("setExportModal");
+    const body = document.getElementById("setExportBody");
+    const note = document.getElementById("setExportNote");
+
+    latestExportDataUrl = "";
+    setExportDownloadButtonsDisabled(true);
+
+    if (!charObj && zones.length === 0) {
+      body.innerHTML = `<div class="empty-state">กรุณาเลือกตัวละครหรือจี้เครื่องรางในเซ็ตก่อนสร้างรูป</div>`;
+      note.textContent = "ยังไม่มีข้อมูลในเซ็ต";
+      modal.classList.remove("is-hidden");
+      return;
+    }
+
+    body.innerHTML = `<div class="empty-state">กำลังโหลดรูปและวาดการ์ดเซต...</div>`;
+    note.textContent = "กำลังประมวลผลรูปภาพ...";
+    modal.classList.remove("is-hidden");
+
+    const canvasW = 1080;
+    const outerPad = 26;
+    const cardX = outerPad;
+    const cardW = canvasW - outerPad * 2;
+    const innerPad = 24;
+    const contentX = cardX + innerPad;
+    const contentW = cardW - innerPad * 2;
+
+    const charVariantData = charObj ? getVariantData(charObj, setState.character.tier) : { image: "" };
+    const charImgPromise = loadImageCorsSafe(charVariantData.image);
+
+    const pendantCardsData = setState.pendants.map((slot, idx) => {
+      const pObj = pendantDatabase.find(p => p.id === slot.id) || null;
+      const vData = pObj ? getVariantData(pObj, slot.variant) : { image: "" };
+      return {
+        slotIndex: idx + 1,
+        pObj,
+        variant: slot.variant,
+        variantLabel: PENDANT_VAR_LABELS[slot.variant] || "Normal",
+        name: pObj ? pObj.name : "ยังไม่ได้เลือก",
+        imgUrl: pObj ? vData.image : ""
+      };
+    });
+
+    const [charImg, ...pendantImgs] = await Promise.all([
+      charImgPromise,
+      ...pendantCardsData.map(p => loadImageCorsSafe(p.imgUrl))
+    ]);
+
+    const zoneImgMap = new Map();
+    await Promise.all(zones.map(async (z) => {
+      if (z.imgUrl && !zoneImgMap.has(z.imgUrl)) {
+        zoneImgMap.set(z.imgUrl, await loadImageCorsSafe(z.imgUrl));
+      }
+    }));
+
+    const measureCanvas = document.createElement("canvas");
+    const mCtx = measureCanvas.getContext("2d");
+
+    const colZoneW = 186;
+    const colPctW = 114;
+    const colGrowthW = 114;
+    const colDescW = contentW - colZoneW - colPctW - colGrowthW;
+    const lineHeight = 25;
+
+    const preparedZones = zones.map(z => {
+      const preparedSkills = z.skills.map(sk => {
+        mCtx.font = "600 18px 'Segoe UI', Tahoma, sans-serif";
+        const descLines = wrapCanvasTextLines(mCtx, sk.desc, colDescW - 22);
+        const rowH = Math.max(54, descLines.length * lineHeight + 20);
+        const pctRaw = String(sk.percent || "ไม่ระบุเปอร์เซ็นต์");
+        const growthInfo = formatGrowthValue(sk.growth);
+        return {
+          descLines,
+          rowH,
+          pctRaw,
+          isNoPct: pctRaw === "ไม่ระบุเปอร์เซ็นต์",
+          growthText: growthInfo.text,
+          isGrowthEmpty: growthInfo.isEmpty
+        };
+      });
+      const totalH = preparedSkills.reduce((sum, s) => sum + s.rowH, 0);
+      return { ...z, preparedSkills, totalH };
+    });
+
+    const headerBannerH = 74;
+    const charBoxH = 156;
+    const pendantGridH = 216;
+    const skillsHeaderH = 54;
+    const tableHeadH = 44;
+    const skillsBodyH = preparedZones.reduce((sum, z) => sum + z.totalH, 0);
+    const skillsSectionH = totalSkills > 0 ? (skillsHeaderH + tableHeadH + skillsBodyH + 24) : 0;
+
+    const cardY = outerPad;
+    const cardH = innerPad + headerBannerH + 18 + charBoxH + 16 + pendantGridH + (totalSkills > 0 ? 18 + skillsSectionH : 0) + innerPad;
+    const canvasH = cardY + cardH + outerPad;
+
+    const maxCanvasArea = 28000000;
+    const desiredScale = Math.min(2, Math.max(1, window.devicePixelRatio || 1.5));
+    const areaRatio = (canvasW * canvasH * desiredScale * desiredScale) / maxCanvasArea;
+    const exportScale = areaRatio > 1 ? Math.max(1, desiredScale / Math.sqrt(areaRatio)) : desiredScale;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(canvasW * exportScale);
+    canvas.height = Math.round(canvasH * exportScale);
+    const ctx = canvas.getContext("2d");
+    ctx.scale(exportScale, exportScale);
+
+    ctx.fillStyle = "#54b4c7";
+    ctx.fillRect(0, 0, canvasW, canvasH);
+
+    drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 22);
+    ctx.fillStyle = "#3897ab";
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "#fde047";
+    ctx.stroke();
+
+    let curY = cardY + innerPad;
+    drawRoundedRect(ctx, contentX, curY, contentW, headerBannerH, 14);
+    ctx.fillStyle = "#216170";
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "rgba(255,255,255,0.32)";
+    ctx.stroke();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 30px 'Segoe UI', Tahoma, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText("GetRich•info", contentX + 22, curY + headerBannerH / 2);
+
+    ctx.fillStyle = "rgba(224,244,248,0.62)";
+    ctx.font = "600 15px 'Segoe UI', Tahoma, sans-serif";
+    ctx.fillText(APP_VERSION, contentX + 216, curY + headerBannerH / 2 + 2);
+
+    ctx.fillStyle = "#fde047";
+    ctx.font = "700 21px 'Segoe UI', Tahoma, sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(`สรุปเซ็ต • ${totalSkills} สกิล`, contentX + contentW - 22, curY + headerBannerH / 2);
+
+    curY += headerBannerH + 18;
+
+    drawRoundedRect(ctx, contentX, curY, contentW, charBoxH, 14);
+    ctx.fillStyle = "#43a1b5";
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "rgba(255,255,255,0.28)";
+    ctx.stroke();
+
+    drawImageContain(ctx, charImg, contentX + 18, curY + 18, 120, 120, "ตัวละคร");
+
+    const charTextX = contentX + 158;
+    const charNameText = charObj ? charObj.name : "ยังไม่ได้เลือกตัวละคร";
+    const tierLabel = charObj ? getCharVariantLabelForStep(setState.character.tier, setMysticStep) : "";
+    const costumes = charObj && Array.isArray(charObj.costumes) ? charObj.costumes : [];
+    const selectedCostume =
+      setState.character.costumeIndex !== "" && costumes[Number(setState.character.costumeIndex)]
+        ? costumes[Number(setState.character.costumeIndex)]
+        : null;
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 28px 'Segoe UI', Tahoma, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText(charNameText, charTextX, curY + 24);
+
+    if (tierLabel) {
+      drawPillBadge(ctx, tierLabel, charTextX + 54, curY + 84, "#287485", "#fde047", "#fde047", 16);
+    }
+    if (selectedCostume) {
+      drawPillBadge(
+        ctx,
+        `คอสตูม: ${selectedCostume.costumeName}`,
+        charTextX + 240,
+        curY + 84,
+        "rgba(15,23,42,0.42)",
+        "rgba(253,224,71,0.7)",
+        "#fef08a",
+        15
+      );
+    }
+
+    ctx.fillStyle = "#e0f4f8";
+    ctx.font = "600 16px 'Segoe UI', Tahoma, sans-serif";
+    ctx.fillText("จัดเซ็ตตัวละครและจี้เครื่องราง 4 ช่อง", charTextX, curY + 118);
+
+    curY += charBoxH + 16;
+
+    const pGap = 14;
+    const pCardW = (contentW - pGap) / 2;
+    const pCardH = (pendantGridH - pGap) / 2;
+
+    pendantCardsData.forEach((p, idx) => {
+      const col = idx % 2;
+      const row = Math.floor(idx / 2);
+      const px = contentX + col * (pCardW + pGap);
+      const py = curY + row * (pCardH + pGap);
+
+      drawRoundedRect(ctx, px, py, pCardW, pCardH, 12);
+      ctx.fillStyle = "#43a1b5";
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "rgba(255,255,255,0.28)";
+      ctx.stroke();
+
+      drawImageContain(ctx, pendantImgs[idx], px + 14, py + 14, 72, 72, `จี้ ${p.slotIndex}`);
+
+      ctx.fillStyle = "#fde047";
+      ctx.font = "700 16px 'Segoe UI', Tahoma, sans-serif";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.fillText(`จี้ที่ ${p.slotIndex}`, px + 100, py + 16);
+
+      if (p.pObj) {
+        drawPillBadge(ctx, p.variantLabel, px + pCardW - 58, py + 24, "#216170", "rgba(255,255,255,0.35)", "#ffffff", 13);
+      }
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 20px 'Segoe UI', Tahoma, sans-serif";
+      const nameLines = wrapCanvasTextLines(ctx, p.name, pCardW - 118).slice(0, 2);
+      nameLines.forEach((line, lIdx) => {
+        ctx.fillText(line, px + 100, py + 44 + lIdx * 23);
+      });
+    });
+
+    curY += pendantGridH + 18;
+
+    if (totalSkills > 0) {
+      drawRoundedRect(ctx, contentX, curY, contentW, skillsSectionH, 14);
+      ctx.fillStyle = "#287485";
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "rgba(255,255,255,0.28)";
+      ctx.stroke();
+
+      const secX = contentX + 12;
+      const secW = contentW - 24;
+      let ty = curY + 12;
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 22px 'Segoe UI', Tahoma, sans-serif";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText("สกิลทั้งหมดในเซ็ต", secX + 6, ty + 18);
+
+      drawPillBadge(ctx, `${totalSkills} สกิล`, secX + secW - 54, ty + 18, "#216170", "rgba(255,255,255,0.3)", "#fde047", 15);
+      ty += 44;
+
+      const cols = [
+        { x: secX, w: colZoneW, label: "กลุ่ม" },
+        { x: secX + colZoneW, w: colDescW, label: "ความสามารถ" },
+        { x: secX + colZoneW + colDescW, w: colPctW, label: "%" },
+        { x: secX + colZoneW + colDescW + colPctW, w: colGrowthW, label: "เติบโต" }
+      ];
+
+      cols.forEach(c => {
+        ctx.fillStyle = "#216170";
+        ctx.fillRect(c.x, ty, c.w, tableHeadH);
+        ctx.strokeStyle = "rgba(255,255,255,0.28)";
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(c.x, ty, c.w, tableHeadH);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 17px 'Segoe UI', Tahoma, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(c.label, c.x + c.w / 2, ty + tableHeadH / 2);
+      });
+      ty += tableHeadH;
+
+      let rowCounter = 0;
+      preparedZones.forEach(z => {
+        const zoneStartY = ty;
+
+        z.preparedSkills.forEach(sk => {
+          const isAlt = (rowCounter++) % 2 === 1;
+          const rowBg = isAlt ? "#2e8497" : "#43a1b5";
+
+          ctx.fillStyle = "#216170";
+          ctx.fillRect(secX, ty, colZoneW, sk.rowH);
+          ctx.strokeStyle = "rgba(255,255,255,0.28)";
+          ctx.strokeRect(secX, ty, colZoneW, sk.rowH);
+
+          ctx.fillStyle = rowBg;
+          ctx.fillRect(secX + colZoneW, ty, colDescW, sk.rowH);
+          ctx.strokeRect(secX + colZoneW, ty, colDescW, sk.rowH);
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "600 18px 'Segoe UI', Tahoma, sans-serif";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "top";
+          const textStartY = ty + (sk.rowH - sk.descLines.length * lineHeight) / 2;
+          sk.descLines.forEach((line, lIdx) => {
+            ctx.fillText(line, secX + colZoneW + 12, textStartY + lIdx * lineHeight);
+          });
+
+          ctx.fillStyle = rowBg;
+          ctx.fillRect(secX + colZoneW + colDescW, ty, colPctW, sk.rowH);
+          ctx.strokeRect(secX + colZoneW + colDescW, ty, colPctW, sk.rowH);
+          drawPillBadge(
+            ctx,
+            sk.pctRaw,
+            secX + colZoneW + colDescW + colPctW / 2,
+            ty + sk.rowH / 2,
+            sk.isNoPct ? "rgba(40,66,86,0.75)" : "#287485",
+            "rgba(255,255,255,0.3)",
+            sk.isNoPct ? "#cbd5e1" : "#ffffff",
+            15
+          );
+
+          ctx.fillStyle = rowBg;
+          ctx.fillRect(secX + colZoneW + colDescW + colPctW, ty, colGrowthW, sk.rowH);
+          ctx.strokeRect(secX + colZoneW + colDescW + colPctW, ty, colGrowthW, sk.rowH);
+          drawPillBadge(
+            ctx,
+            sk.growthText,
+            secX + colZoneW + colDescW + colPctW + colGrowthW / 2,
+            ty + sk.rowH / 2,
+            sk.isGrowthEmpty ? "rgba(40,66,86,0.75)" : "rgba(254,240,138,0.22)",
+            sk.isGrowthEmpty ? "rgba(255,255,255,0.18)" : "rgba(254,240,138,0.55)",
+            sk.isGrowthEmpty ? "#cbd5e1" : "#fef08a",
+            15
+          );
+
+          ty += sk.rowH;
+        });
+
+        const zoneEndY = ty;
+        const zoneH = zoneEndY - zoneStartY;
+        const zoneImg = zoneImgMap.get(z.imgUrl) || null;
+        const blockCenterY = zoneStartY + Math.min(zoneH / 2, 130);
+
+        drawImageContain(ctx, zoneImg, secX + (colZoneW - 68) / 2, blockCenterY - 82, 68, 68, z.fallbackLabel);
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillStyle = "#fde047";
+        ctx.font = "700 14px 'Segoe UI', Tahoma, sans-serif";
+        const zTitleLines = wrapCanvasTextLines(ctx, z.zoneTitle, colZoneW - 14);
+        let zy = blockCenterY - 6;
+        zTitleLines.forEach(line => {
+          ctx.fillText(line, secX + colZoneW / 2, zy);
+          zy += 18;
+        });
+
+        ctx.fillStyle = "#f1f5f9";
+        ctx.font = "600 14px 'Segoe UI', Tahoma, sans-serif";
+        const zNameLines = wrapCanvasTextLines(ctx, z.itemName, colZoneW - 14);
+        zNameLines.forEach(line => {
+          ctx.fillText(line, secX + colZoneW / 2, zy);
+          zy += 18;
+        });
+
+        if (z.costumeName) {
+          ctx.fillStyle = "#fef08a";
+          ctx.font = "600 13px 'Segoe UI', Tahoma, sans-serif";
+          const zCosLines = wrapCanvasTextLines(ctx, `คอส: ${z.costumeName}`, colZoneW - 14);
+          zCosLines.forEach(line => {
+            ctx.fillText(line, secX + colZoneW / 2, zy);
+            zy += 17;
+          });
+        }
+      });
+    }
+
+    try {
+      latestExportDataUrl = canvas.toDataURL("image/png");
+      const safeName = (charObj ? charObj.name : "set-build")
+        .replace(/[^\u0E00-\u0E7Fa-zA-Z0-9_-]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "set-build";
+      latestExportFileName = `getrich-${safeName}.png`;
+
+      body.innerHTML = `<img class="export-preview-img" src="${latestExportDataUrl}" alt="ตัวอย่างรูปเซต" />`;
+      setExportDownloadButtonsDisabled(false);
+      note.textContent = `${APP_VERSION} • ขนาดภาพ: ${canvasW} × ${canvasH} px`;
+    } catch (err) {
+      latestExportDataUrl = "";
+      setExportDownloadButtonsDisabled(true);
+      body.innerHTML = `<div class="empty-state">ไม่สามารถส่งออกไฟล์ PNG ได้ (อาจติดข้อจำกัด CORS ของรูปภาพบางไฟล์)</div>`;
+      note.textContent = "คำแนะนำ: ตรวจสอบสิทธิ์/CORS ของรูปจาก Drive หรือลองใหม่อีกครั้ง";
+    }
+  }
+
+  function fetchJsonp(url, timeoutMs = 15000) {
+    return new Promise((resolve, reject) => {
+      const cb = "cbHub_" + Date.now() + "_" + Math.floor(Math.random() * 99999);
+      const script = document.createElement("script");
+      const timer = setTimeout(() => {
+        cleanup();
+        reject(new Error("หมดเวลาในการเชื่อมต่อ Web App"));
+      }, timeoutMs);
+
+      function cleanup() {
+        clearTimeout(timer);
+        delete window[cb];
+        if (script.parentNode) script.parentNode.removeChild(script);
+      }
+
+      window[cb] = (data) => {
+        cleanup();
+        resolve(data);
+      };
+      script.onerror = () => {
+        cleanup();
+        reject(new Error("ไม่สามารถโหลดสคริปต์ได้"));
+      };
+      const sep = url.includes("?") ? "&" : "?";
+      script.src = `${url}${sep}callback=${encodeURIComponent(cb)}`;
+      document.body.appendChild(script);
+    });
+  }
+
+  async function fetchDbMeasured(url, onByteProgress, onDone) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      const contentLength = Number(res.headers.get("content-length")) || 0;
+      let rawText = "";
+
+      if (res.body && typeof res.body.getReader === "function") {
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let receivedBytes = 0;
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          receivedBytes += value.byteLength;
+          rawText += decoder.decode(value, { stream: true });
+          if (typeof onByteProgress === "function") {
+            const frac = contentLength > 0
+              ? Math.min(1, receivedBytes / contentLength)
+              : Math.min(0.95, receivedBytes / 650000);
+            onByteProgress(frac);
+          }
+        }
+        rawText += decoder.decode();
+      } else {
+        rawText = await res.text();
+        if (typeof onByteProgress === "function") onByteProgress(1);
+      }
+
+      const json = JSON.parse(rawText);
+      if (json && json.ok && Array.isArray(json.data)) {
+        if (typeof onByteProgress === "function") onByteProgress(1);
+        if (typeof onDone === "function") onDone();
+        return json.data;
+      }
+    } catch (_) {}
+
+    const jsonp = await fetchJsonp(url);
+    if (!jsonp || !jsonp.ok || !Array.isArray(jsonp.data)) {
+      throw new Error((jsonp && jsonp.error) || "รูปแบบข้อมูลไม่ถูกต้อง");
+    }
+    if (typeof onByteProgress === "function") onByteProgress(1);
+    if (typeof onDone === "function") onDone();
+    return jsonp.data;
+  }
+
+  async function initHubDatabase() {
+    currentPct = 0;
+    targetPct = 0;
+    startLoaderLoop();
+    startDiceLoop();
+
+    const sourceByteFrac = { 0: 0, 1: 0 };
+    const sourceDoneCount = { count: 0 };
+
+    const recomputeRealPct = () => {
+      const avgByteFrac = (sourceByteFrac[0] + sourceByteFrac[1]) / 2;
+      const doneBonus = (sourceDoneCount.count / 2) * 0.1;
+      const pct = Math.min(90, (avgByteFrac * 0.8 + doneBonus) * 100);
+      setMeasuredProgress(pct);
+    };
+
+    try {
+      const [chars, pendants] = await Promise.all([
+        fetchDbMeasured(
+          CHAR_WEB_APP_URL,
+          (f) => { sourceByteFrac[0] = f; recomputeRealPct(); },
+          () => { sourceDoneCount.count += 1; recomputeRealPct(); }
+        ),
+        fetchDbMeasured(
+          PENDANT_WEB_APP_URL,
+          (f) => { sourceByteFrac[1] = f; recomputeRealPct(); },
+          () => { sourceDoneCount.count += 1; recomputeRealPct(); }
+        )
+      ]);
+
+      charDatabase = chars;
+      pendantDatabase = pendants;
+
+      renderCharacterModule();
+      renderPendantModule();
+      renderSetModule();
+
+      setMeasuredProgress(100);
+
+      const waitFull100 = setInterval(() => {
+        if (currentPct >= 99.5) {
+          clearInterval(waitFull100);
+          currentPct = 100;
+          paintLoaderFrame(100, performance.now());
+          setTimeout(() => {
+            stopLoaderLoop();
+            stopDiceLoop();
+            const loadingBox = document.getElementById("loadingBox");
+            loadingBox.classList.add("done");
+            setTimeout(() => {
+              loadingBox.classList.add("is-hidden");
+              document.getElementById("homeShell").classList.remove("is-hidden");
+            }, 220);
+          }, 200);
+        }
+      }, 25);
+    } catch (err) {
+      stopLoaderLoop();
+      stopDiceLoop();
+      document.getElementById("loadingBox").innerHTML =
+        `<div style="color:#fca5a5;font-weight:700;text-align:center;">${escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    const clickedPicker = e.target.closest(".picker-wrapper");
+    const clickedSearch = e.target.closest(".search-wrapper");
+    const modal = document.getElementById("setExportModal");
+
+    if (!clickedPicker) {
+      document.querySelectorAll(".picker-popup").forEach(p => p.classList.remove("show"));
+      document.querySelectorAll(".picker-trigger-btn").forEach(b => b.classList.remove("is-active"));
+    }
+    if (!clickedSearch) {
+      document.querySelectorAll(".suggestions-box").forEach(s => s.classList.remove("show"));
+    }
+    if (modal && !modal.classList.contains("is-hidden") && e.target === modal) {
+      closeSetExportModal();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeAllPopups();
+      closeSetExportModal();
+    }
+  });
+
+  function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  function escapeJsAttr(text) {
+    return String(text).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+  }
+
+  initHubDatabase();
+</script>
+
 </body>
 </html>
