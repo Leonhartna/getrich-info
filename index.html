@@ -374,10 +374,15 @@
       transition: 0.15s;
     }
 
-    .action-pill-btn:hover {
+    .action-pill-btn:hover:not(:disabled) {
       background-color: var(--panel-dark);
       border-color: var(--highlight);
       color: #ffffff;
+    }
+
+    .action-pill-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
 
     .action-pill-btn.is-open {
@@ -1627,6 +1632,104 @@
       background-color: var(--card-header);
     }
 
+    /* ป๊อปอัปพรีวิวและดาวน์โหลดรูปเซต */
+    .export-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background-color: rgba(15, 23, 42, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .export-modal-card {
+      width: min(1040px, 100%);
+      max-height: calc(100vh - 36px);
+      background-color: var(--panel-dark);
+      border: 2px solid var(--highlight);
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .export-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background-color: var(--panel-darker);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .export-modal-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--highlight);
+    }
+
+    .export-modal-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .export-download-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--highlight);
+      background-color: var(--card-header);
+      color: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .export-download-btn:hover:not(:disabled) {
+      background-color: var(--card-soft);
+    }
+
+    .export-download-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .export-modal-body {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 18px;
+      background-color: #163d47;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .export-preview-img {
+      display: block;
+      width: min(100%, 860px);
+      height: auto;
+      border-radius: 14px;
+      border: 2px solid rgba(253, 224, 71, 0.7);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      background-color: var(--panel-darker);
+    }
+
+    .export-status-note {
+      padding: 10px 18px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      background-color: var(--panel-darker);
+      border-top: 1px solid var(--border);
+    }
+
     @media (max-width: 820px) {
       .controls-grid,
       .pendants-grid {
@@ -2014,6 +2117,7 @@
     <div class="module-window-bar">
       <div class="module-window-heading">
         <h2 class="module-window-title">จัดเซ็ต</h2>
+        <button id="exportSetImageBtn" type="button" class="action-pill-btn" onclick="openSetExportModal()">สร้างรูปเซต</button>
       </div>
       <button type="button" class="close-window-btn" title="ปิดหน้าต่าง" aria-label="ปิดหน้าต่าง" onclick="closeCategoryWindow()">✕</button>
     </div>
@@ -2081,6 +2185,23 @@
   </section>
 </div>
 
+<!-- ป๊อปอัปแสดงตัวอย่างและดาวน์โหลดรูปเซต -->
+<div id="setExportModal" class="export-modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="ตัวอย่างรูปเซต">
+  <div class="export-modal-card">
+    <div class="export-modal-header">
+      <h3 class="export-modal-title">ตัวอย่างรูปเซต</h3>
+      <div class="export-modal-actions">
+        <button id="exportDownloadBtn" type="button" class="export-download-btn" onclick="downloadSetExportImage()" disabled>ดาวน์โหลด PNG</button>
+        <button type="button" class="popup-close-btn" onclick="closeSetExportModal()">ปิด ✕</button>
+      </div>
+    </div>
+    <div id="setExportBody" class="export-modal-body">
+      <div class="empty-state">กำลังสร้างรูปเซต...</div>
+    </div>
+    <div id="setExportNote" class="export-status-note">ความกว้างคงที่ 1080px และขยายความยาวอัตโนมัติตามจำนวนสกิลในเซต</div>
+  </div>
+</div>
+
 <script>
   const CHAR_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyF9gONpT93rFZA6vIkyTpOvVQhN2cduwOVcWfpUVSC5SC2vkGkgDzJn8AqK6IuNAlm/exec";
   const PENDANT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycby4fmF9t573ywsirLCRnaQZZqUsPFxeSMX8oH2fhz9E6OtiIlC46LumfuRYLsxfTEOldw/exec";
@@ -2140,6 +2261,10 @@
       { id: "", variant: "normal" }
     ]
   };
+
+  let latestExportDataUrl = "";
+  let latestExportFileName = "getrich-set.png";
+  const corsImageCache = new Map();
 
   let diceRollTimer = null;
   let loaderRafId = null;
@@ -3281,6 +3406,55 @@
     `;
   }
 
+  function collectSetZonesData() {
+    const zones = [];
+    let totalSkills = 0;
+
+    const charObj = charDatabase.find(c => c.id === setState.character.id) || null;
+    if (charObj) {
+      const tKey = setState.character.tier;
+      const vData = getVariantData(charObj, tKey);
+      const skills = [...getCharDisplayedSkillsForStep(charObj, tKey, setMysticStep)];
+      const costumes = Array.isArray(charObj.costumes) ? charObj.costumes : [];
+      let cosName = "";
+      if (setState.character.costumeIndex !== "" && costumes[Number(setState.character.costumeIndex)]) {
+        const cos = costumes[Number(setState.character.costumeIndex)];
+        cosName = cos.costumeName;
+        skills.push({ desc: cos.desc, percent: cos.percent, growth: cos.growth });
+      }
+      if (skills.length > 0) {
+        totalSkills += skills.length;
+        zones.push({
+          zoneTitle: `ตัวละคร ${getCharVariantLabelForStep(tKey, setMysticStep)}`,
+          itemName: charObj.name,
+          costumeName: cosName,
+          imgUrl: vData.image,
+          fallbackLabel: "ตัวละคร",
+          skills
+        });
+      }
+    }
+
+    setState.pendants.forEach((slot, idx) => {
+      const pObj = pendantDatabase.find(p => p.id === slot.id) || null;
+      if (!pObj) return;
+      const vData = getVariantData(pObj, slot.variant);
+      if (!Array.isArray(vData.skills) || vData.skills.length === 0) return;
+      totalSkills += vData.skills.length;
+      const suffix = slot.variant === "normal" ? "" : ` ${PENDANT_VAR_LABELS[slot.variant]}`;
+      zones.push({
+        zoneTitle: `จี้ที่ ${idx + 1}${suffix}`,
+        itemName: pObj.name,
+        costumeName: "",
+        imgUrl: vData.image,
+        fallbackLabel: `จี้ที่ ${idx + 1}`,
+        skills: vData.skills
+      });
+    });
+
+    return { charObj, zones, totalSkills };
+  }
+
   function renderSetModule() {
     const charObj = charDatabase.find(c => c.id === setState.character.id) || null;
     updatePickerButtonDisplay("setChar", setState.character.id, "-- เลือกตัวละคร --");
@@ -3555,30 +3729,34 @@
     const wrap = document.getElementById("setSkillsTableWrap");
     if (!sec || !badge || !wrap) return;
 
+    const { zones, totalSkills } = collectSetZonesData();
+    if (totalSkills === 0) {
+      sec.classList.add("is-hidden");
+      wrap.innerHTML = "";
+      badge.textContent = "0 สกิล";
+      return;
+    }
+
     let allRows = "";
-    let totalCount = 0;
     const counter = { count: 0 };
 
-    const appendZone = (zoneTitle, itemName, costumeName, imgUrl, fallbackLabel, skills) => {
-      if (!Array.isArray(skills) || skills.length === 0) return;
-      totalCount += skills.length;
-
-      const thumbHtml = imgUrl
-        ? `<div class="group-thumb-box"><img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(itemName)}" onerror="this.outerHTML='<span class=\\'empty-thumb\\'>-</span>'" /></div>`
-        : `<div class="group-thumb-box"><span class="empty-thumb">${escapeHtml(fallbackLabel)}</span></div>`;
+    zones.forEach(z => {
+      const thumbHtml = z.imgUrl
+        ? `<div class="group-thumb-box"><img src="${escapeHtml(z.imgUrl)}" alt="${escapeHtml(z.itemName)}" onerror="this.outerHTML='<span class=\\'empty-thumb\\'>-</span>'" /></div>`
+        : `<div class="group-thumb-box"><span class="empty-thumb">${escapeHtml(z.fallbackLabel)}</span></div>`;
 
       const zoneCell = `
-        <td class="col-zone-cell" rowspan="${skills.length}">
+        <td class="col-zone-cell" rowspan="${z.skills.length}">
           <div class="zone-badge-stack">
             ${thumbHtml}
-            <span class="zone-caption-title">${escapeHtml(zoneTitle)}</span>
-            <span class="zone-caption-name">${escapeHtml(itemName)}</span>
-            ${costumeName ? `<span class="zone-caption-costume">คอส: ${escapeHtml(costumeName)}</span>` : ""}
+            <span class="zone-caption-title">${escapeHtml(z.zoneTitle)}</span>
+            <span class="zone-caption-name">${escapeHtml(z.itemName)}</span>
+            ${z.costumeName ? `<span class="zone-caption-costume">คอส: ${escapeHtml(z.costumeName)}</span>` : ""}
           </div>
         </td>
       `;
 
-      allRows += skills.map((sk, idx) => {
+      allRows += z.skills.map((sk, idx) => {
         const pctRaw = String(sk.percent || "ไม่ระบุเปอร์เซ็นต์");
         const isNoPct = pctRaw === "ไม่ระบุเปอร์เซ็นต์";
         const growthInfo = formatGrowthValue(sk.growth);
@@ -3592,40 +3770,10 @@
           </tr>
         `;
       }).join("");
-    };
-
-    const charObj = charDatabase.find(c => c.id === setState.character.id) || null;
-    if (charObj) {
-      const tKey = setState.character.tier;
-      const vData = getVariantData(charObj, tKey);
-      const skills = [...getCharDisplayedSkillsForStep(charObj, tKey, setMysticStep)];
-      const costumes = Array.isArray(charObj.costumes) ? charObj.costumes : [];
-      let cosName = "";
-      if (setState.character.costumeIndex !== "" && costumes[Number(setState.character.costumeIndex)]) {
-        const cos = costumes[Number(setState.character.costumeIndex)];
-        cosName = cos.costumeName;
-        skills.push({ desc: cos.desc, percent: cos.percent, growth: cos.growth });
-      }
-      appendZone(`ตัวละคร ${getCharVariantLabelForStep(tKey, setMysticStep)}`, charObj.name, cosName, vData.image, "ตัวละคร", skills);
-    }
-
-    setState.pendants.forEach((slot, idx) => {
-      const pObj = pendantDatabase.find(p => p.id === slot.id) || null;
-      if (!pObj) return;
-      const vData = getVariantData(pObj, slot.variant);
-      const suffix = slot.variant === "normal" ? "" : ` ${PENDANT_VAR_LABELS[slot.variant]}`;
-      appendZone(`จี้ที่ ${idx + 1}${suffix}`, pObj.name, "", vData.image, `จี้ที่ ${idx + 1}`, vData.skills);
     });
 
-    if (totalCount === 0) {
-      sec.classList.add("is-hidden");
-      wrap.innerHTML = "";
-      badge.textContent = "0 สกิล";
-      return;
-    }
-
     sec.classList.remove("is-hidden");
-    badge.textContent = `${totalCount} สกิล`;
+    badge.textContent = `${totalSkills} สกิล`;
     wrap.innerHTML = `
       <table class="combined-skill-table">
         <thead>
@@ -3639,6 +3787,531 @@
         <tbody>${allRows}</tbody>
       </table>
     `;
+  }
+
+  /* ================== สร้างรูปเซตแบบอิสระด้วย HTML5 Canvas ================== */
+  function loadImageCorsSafe(url, timeoutMs = 6500) {
+    const cleanUrl = String(url || "").trim();
+    if (!cleanUrl) return Promise.resolve(null);
+    if (corsImageCache.has(cleanUrl)) return corsImageCache.get(cleanUrl);
+
+    const promise = new Promise((resolve) => {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      const timer = setTimeout(() => resolve(null), timeoutMs);
+      img.onload = () => {
+        clearTimeout(timer);
+        resolve(img);
+      };
+      img.onerror = () => {
+        clearTimeout(timer);
+        resolve(null);
+      };
+      img.src = cleanUrl;
+    });
+
+    corsImageCache.set(cleanUrl, promise);
+    return promise;
+  }
+
+  function wrapCanvasTextLines(ctx, text, maxWidth) {
+    const raw = String(text || "").trim();
+    if (!raw) return ["-"];
+
+    const paragraphs = raw.split(/\r?\n/);
+    const lines = [];
+
+    paragraphs.forEach(para => {
+      const tokens = para.split(/(\s+)/).filter(Boolean);
+      let current = "";
+
+      tokens.forEach(token => {
+        const testLine = current + token;
+        if (ctx.measureText(testLine).width <= maxWidth || !current) {
+          current = testLine;
+        } else {
+          lines.push(current.trim());
+          if (ctx.measureText(token).width > maxWidth) {
+            let chunk = "";
+            for (const ch of token) {
+              if (ctx.measureText(chunk + ch).width <= maxWidth || !chunk) {
+                chunk += ch;
+              } else {
+                lines.push(chunk);
+                chunk = ch;
+              }
+            }
+            current = chunk;
+          } else {
+            current = token.trimStart();
+          }
+        }
+      });
+
+      if (current.trim()) lines.push(current.trim());
+    });
+
+    return lines.length > 0 ? lines : ["-"];
+  }
+
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    const radius = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.arcTo(x + w, y, x + w, y + h, radius);
+    ctx.arcTo(x + w, y + h, x, y + h, radius);
+    ctx.arcTo(x, y + h, x, y, radius);
+    ctx.arcTo(x, y, x + w, y, radius);
+    ctx.closePath();
+  }
+
+  function drawImageContain(ctx, img, x, y, w, h, fallbackLabel) {
+    drawRoundedRect(ctx, x, y, w, h, 10);
+    ctx.fillStyle = "#216170";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.28)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    if (img && img.naturalWidth > 0 && img.naturalHeight > 0) {
+      const pad = 6;
+      const availW = w - pad * 2;
+      const availH = h - pad * 2;
+      const scale = Math.min(availW / img.naturalWidth, availH / img.naturalHeight);
+      const dw = img.naturalWidth * scale;
+      const dh = img.naturalHeight * scale;
+      const dx = x + (w - dw) / 2;
+      const dy = y + (h - dh) / 2;
+      ctx.drawImage(img, dx, dy, dw, dh);
+    } else {
+      ctx.fillStyle = "#e0f4f8";
+      ctx.font = "700 14px 'Segoe UI', Tahoma, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(fallbackLabel || "ไม่มีรูป", x + w / 2, y + h / 2);
+    }
+  }
+
+  function drawPillBadge(ctx, text, cx, cy, bgColor, borderColor, textColor, fontSize = 16) {
+    ctx.save();
+    ctx.font = `700 ${fontSize}px 'Segoe UI', Tahoma, sans-serif`;
+    const label = String(text || "-");
+    const padX = 12;
+    const textW = ctx.measureText(label).width;
+    const pillW = Math.max(58, textW + padX * 2);
+    const pillH = fontSize + 14;
+    const x = cx - pillW / 2;
+    const y = cy - pillH / 2;
+
+    drawRoundedRect(ctx, x, y, pillW, pillH, pillH / 2);
+    ctx.fillStyle = bgColor;
+    ctx.fill();
+    ctx.strokeStyle = borderColor;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = textColor;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(label, cx, cy + 0.5);
+    ctx.restore();
+  }
+
+  function closeSetExportModal() {
+    const modal = document.getElementById("setExportModal");
+    if (modal) modal.classList.add("is-hidden");
+  }
+
+  function downloadSetExportImage() {
+    if (!latestExportDataUrl) return;
+    const link = document.createElement("a");
+    link.href = latestExportDataUrl;
+    link.download = latestExportFileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  async function openSetExportModal() {
+    const { charObj, zones, totalSkills } = collectSetZonesData();
+    if (!charObj && zones.length === 0) {
+      const modal = document.getElementById("setExportModal");
+      const body = document.getElementById("setExportBody");
+      const dlBtn = document.getElementById("exportDownloadBtn");
+      const note = document.getElementById("setExportNote");
+      latestExportDataUrl = "";
+      dlBtn.disabled = true;
+      body.innerHTML = `<div class="empty-state">กรุณาเลือกตัวละครหรือจี้เครื่องรางในเซ็ตก่อนสร้างรูป</div>`;
+      note.textContent = "ยังไม่มีข้อมูลในเซ็ต";
+      modal.classList.remove("is-hidden");
+      return;
+    }
+
+    const modal = document.getElementById("setExportModal");
+    const body = document.getElementById("setExportBody");
+    const dlBtn = document.getElementById("exportDownloadBtn");
+    const note = document.getElementById("setExportNote");
+
+    latestExportDataUrl = "";
+    dlBtn.disabled = true;
+    body.innerHTML = `<div class="empty-state">กำลังโหลดรูปและวาดการ์ดเซต...</div>`;
+    note.textContent = "กำลังประมวลผลรูปภาพ...";
+    modal.classList.remove("is-hidden");
+
+    const canvasW = 1080;
+    const outerPad = 26;
+    const cardX = outerPad;
+    const cardW = canvasW - outerPad * 2;
+    const innerPad = 24;
+    const contentX = cardX + innerPad;
+    const contentW = cardW - innerPad * 2;
+
+    // โหลดรูปตัวละครและจี้ทั้งหมดแบบ CORS-safe (มี fallback หากติดบล็อก)
+    const charVariantData = charObj ? getVariantData(charObj, setState.character.tier) : { image: "" };
+    const charImgPromise = loadImageCorsSafe(charVariantData.image);
+
+    const pendantCardsData = setState.pendants.map((slot, idx) => {
+      const pObj = pendantDatabase.find(p => p.id === slot.id) || null;
+      const vData = pObj ? getVariantData(pObj, slot.variant) : { image: "" };
+      return {
+        slotIndex: idx + 1,
+        pObj,
+        variant: slot.variant,
+        variantLabel: PENDANT_VAR_LABELS[slot.variant] || "Normal",
+        name: pObj ? pObj.name : "ยังไม่ได้เลือก",
+        imgUrl: pObj ? vData.image : ""
+      };
+    });
+
+    const [charImg, ...pendantImgs] = await Promise.all([
+      charImgPromise,
+      ...pendantCardsData.map(p => loadImageCorsSafe(p.imgUrl))
+    ]);
+
+    const zoneImgMap = new Map();
+    await Promise.all(zones.map(async (z) => {
+      if (z.imgUrl && !zoneImgMap.has(z.imgUrl)) {
+        zoneImgMap.set(z.imgUrl, await loadImageCorsSafe(z.imgUrl));
+      }
+    }));
+
+    // คำนวณความสูงตารางสกิลแบบยืดหยุ่นตามจำนวนบรรทัดจริง (ไม่ล็อกความยาว)
+    const measureCanvas = document.createElement("canvas");
+    const mCtx = measureCanvas.getContext("2d");
+
+    const colZoneW = 186;
+    const colPctW = 114;
+    const colGrowthW = 114;
+    const colDescW = contentW - colZoneW - colPctW - colGrowthW;
+    const lineHeight = 25;
+
+    const preparedZones = zones.map(z => {
+      const preparedSkills = z.skills.map(sk => {
+        mCtx.font = "600 18px 'Segoe UI', Tahoma, sans-serif";
+        const descLines = wrapCanvasTextLines(mCtx, sk.desc, colDescW - 22);
+        const rowH = Math.max(54, descLines.length * lineHeight + 20);
+        const pctRaw = String(sk.percent || "ไม่ระบุเปอร์เซ็นต์");
+        const growthInfo = formatGrowthValue(sk.growth);
+        return {
+          descLines,
+          rowH,
+          pctRaw,
+          isNoPct: pctRaw === "ไม่ระบุเปอร์เซ็นต์",
+          growthText: growthInfo.text,
+          isGrowthEmpty: growthInfo.isEmpty
+        };
+      });
+      const totalH = preparedSkills.reduce((sum, s) => sum + s.rowH, 0);
+      return { ...z, preparedSkills, totalH };
+    });
+
+    const headerBannerH = 74;
+    const charBoxH = 156;
+    const pendantGridH = 216;
+    const skillsHeaderH = 54;
+    const tableHeadH = 44;
+    const skillsBodyH = preparedZones.reduce((sum, z) => sum + z.totalH, 0);
+    const skillsSectionH = totalSkills > 0 ? (skillsHeaderH + tableHeadH + skillsBodyH + 24) : 0;
+
+    const cardY = outerPad;
+    const cardH = innerPad + headerBannerH + 18 + charBoxH + 16 + pendantGridH + (totalSkills > 0 ? 18 + skillsSectionH : 0) + innerPad;
+    const canvasH = cardY + cardH + outerPad;
+
+    // ปรับสเกลอัตโนมัติเฉพาะกรณีภาพยาวจัด เพื่อลดโอกาสเกินเพดานหน่วยความจำแท็บเล็ต
+    const maxCanvasArea = 28000000;
+    const desiredScale = Math.min(2, Math.max(1, window.devicePixelRatio || 1.5));
+    const areaRatio = (canvasW * canvasH * desiredScale * desiredScale) / maxCanvasArea;
+    const exportScale = areaRatio > 1 ? Math.max(1, desiredScale / Math.sqrt(areaRatio)) : desiredScale;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(canvasW * exportScale);
+    canvas.height = Math.round(canvasH * exportScale);
+    const ctx = canvas.getContext("2d");
+    ctx.scale(exportScale, exportScale);
+
+    // พื้นหลังและกรอบการ์ดหลัก
+    ctx.fillStyle = "#54b4c7";
+    ctx.fillRect(0, 0, canvasW, canvasH);
+
+    drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 22);
+    ctx.fillStyle = "#3897ab";
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "#fde047";
+    ctx.stroke();
+
+    // แถบหัวการ์ด
+    let curY = cardY + innerPad;
+    drawRoundedRect(ctx, contentX, curY, contentW, headerBannerH, 14);
+    ctx.fillStyle = "#216170";
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "rgba(255,255,255,0.32)";
+    ctx.stroke();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 30px 'Segoe UI', Tahoma, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText("GetRich•info", contentX + 22, curY + headerBannerH / 2);
+
+    ctx.fillStyle = "#fde047";
+    ctx.font = "700 21px 'Segoe UI', Tahoma, sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(`สรุปเซ็ต • ${totalSkills} สกิล`, contentX + contentW - 22, curY + headerBannerH / 2);
+
+    curY += headerBannerH + 18;
+
+    // กรอบตัวละคร + คอสตูม
+    drawRoundedRect(ctx, contentX, curY, contentW, charBoxH, 14);
+    ctx.fillStyle = "#43a1b5";
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "rgba(255,255,255,0.28)";
+    ctx.stroke();
+
+    drawImageContain(ctx, charImg, contentX + 18, curY + 18, 120, 120, "ตัวละคร");
+
+    const charTextX = contentX + 158;
+    const charNameText = charObj ? charObj.name : "ยังไม่ได้เลือกตัวละคร";
+    const tierLabel = charObj ? getCharVariantLabelForStep(setState.character.tier, setMysticStep) : "";
+    const costumes = charObj && Array.isArray(charObj.costumes) ? charObj.costumes : [];
+    const selectedCostume =
+      setState.character.costumeIndex !== "" && costumes[Number(setState.character.costumeIndex)]
+        ? costumes[Number(setState.character.costumeIndex)]
+        : null;
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 28px 'Segoe UI', Tahoma, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText(charNameText, charTextX, curY + 24);
+
+    if (tierLabel) {
+      drawPillBadge(ctx, tierLabel, charTextX + 54, curY + 84, "#287485", "#fde047", "#fde047", 16);
+    }
+    if (selectedCostume) {
+      drawPillBadge(
+        ctx,
+        `คอสตูม: ${selectedCostume.costumeName}`,
+        charTextX + 240,
+        curY + 84,
+        "rgba(15,23,42,0.42)",
+        "rgba(253,224,71,0.7)",
+        "#fef08a",
+        15
+      );
+    }
+
+    ctx.fillStyle = "#e0f4f8";
+    ctx.font = "600 16px 'Segoe UI', Tahoma, sans-serif";
+    ctx.fillText("จัดเซ็ตตัวละครและจี้เครื่องราง 4 ช่อง", charTextX, curY + 118);
+
+    curY += charBoxH + 16;
+
+    // กริดจี้ 4 ช่อง (2x2)
+    const pGap = 14;
+    const pCardW = (contentW - pGap) / 2;
+    const pCardH = (pendantGridH - pGap) / 2;
+
+    pendantCardsData.forEach((p, idx) => {
+      const col = idx % 2;
+      const row = Math.floor(idx / 2);
+      const px = contentX + col * (pCardW + pGap);
+      const py = curY + row * (pCardH + pGap);
+
+      drawRoundedRect(ctx, px, py, pCardW, pCardH, 12);
+      ctx.fillStyle = "#43a1b5";
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "rgba(255,255,255,0.28)";
+      ctx.stroke();
+
+      drawImageContain(ctx, pendantImgs[idx], px + 14, py + 14, 72, 72, `จี้ ${p.slotIndex}`);
+
+      ctx.fillStyle = "#fde047";
+      ctx.font = "700 16px 'Segoe UI', Tahoma, sans-serif";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.fillText(`จี้ที่ ${p.slotIndex}`, px + 100, py + 16);
+
+      if (p.pObj) {
+        drawPillBadge(ctx, p.variantLabel, px + pCardW - 58, py + 24, "#216170", "rgba(255,255,255,0.35)", "#ffffff", 13);
+      }
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 20px 'Segoe UI', Tahoma, sans-serif";
+      const nameLines = wrapCanvasTextLines(ctx, p.name, pCardW - 118).slice(0, 2);
+      nameLines.forEach((line, lIdx) => {
+        ctx.fillText(line, px + 100, py + 44 + lIdx * 23);
+      });
+    });
+
+    curY += pendantGridH + 18;
+
+    // ตารางสกิลทั้งหมดในเซ็ต
+    if (totalSkills > 0) {
+      drawRoundedRect(ctx, contentX, curY, contentW, skillsSectionH, 14);
+      ctx.fillStyle = "#287485";
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "rgba(255,255,255,0.28)";
+      ctx.stroke();
+
+      const secX = contentX + 12;
+      const secW = contentW - 24;
+      let ty = curY + 12;
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 22px 'Segoe UI', Tahoma, sans-serif";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText("สกิลทั้งหมดในเซ็ต", secX + 6, ty + 18);
+
+      drawPillBadge(ctx, `${totalSkills} สกิล`, secX + secW - 54, ty + 18, "#216170", "rgba(255,255,255,0.3)", "#fde047", 15);
+      ty += 44;
+
+      // หัวตาราง
+      const cols = [
+        { x: secX, w: colZoneW, label: "กลุ่ม", align: "center" },
+        { x: secX + colZoneW, w: colDescW, label: "ความสามารถ", align: "center" },
+        { x: secX + colZoneW + colDescW, w: colPctW, label: "%", align: "center" },
+        { x: secX + colZoneW + colDescW + colPctW, w: colGrowthW, label: "เติบโต", align: "center" }
+      ];
+
+      cols.forEach(c => {
+        ctx.fillStyle = "#216170";
+        ctx.fillRect(c.x, ty, c.w, tableHeadH);
+        ctx.strokeStyle = "rgba(255,255,255,0.28)";
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(c.x, ty, c.w, tableHeadH);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 17px 'Segoe UI', Tahoma, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(c.label, c.x + c.w / 2, ty + tableHeadH / 2);
+      });
+      ty += tableHeadH;
+
+      let rowCounter = 0;
+      preparedZones.forEach(z => {
+        const zoneStartY = ty;
+        drawImageContain(ctx, zoneImgMap.get(z.imgUrl) || null, secX + (colZoneW - 64) / 2, zoneStartY + 12, 64, 64, z.fallbackLabel);
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillStyle = "#fde047";
+        ctx.font = "700 14px 'Segoe UI', Tahoma, sans-serif";
+        const zTitleLines = wrapCanvasTextLines(ctx, z.zoneTitle, colZoneW - 14);
+        let zy = zoneStartY + 84;
+        zTitleLines.forEach(line => {
+          ctx.fillText(line, secX + colZoneW / 2, zy);
+          zy += 18;
+        });
+
+        ctx.fillStyle = "#f1f5f9";
+        ctx.font = "600 14px 'Segoe UI', Tahoma, sans-serif";
+        const zNameLines = wrapCanvasTextLines(ctx, z.itemName, colZoneW - 14);
+        zNameLines.forEach(line => {
+          ctx.fillText(line, secX + colZoneW / 2, zy);
+          zy += 18;
+        });
+
+        z.preparedSkills.forEach(sk => {
+          const isAlt = (rowCounter++) % 2 === 1;
+          const rowBg = isAlt ? "#2e8497" : "#43a1b5";
+
+          // คอลัมน์กลุ่ม (วาดพื้นหลัง + เส้นขอบต่อกัน)
+          ctx.fillStyle = "#216170";
+          ctx.fillRect(secX, ty, colZoneW, sk.rowH);
+          ctx.strokeStyle = "rgba(255,255,255,0.28)";
+          ctx.strokeRect(secX, ty, colZoneW, sk.rowH);
+
+          // คอลัมน์ความสามารถ
+          ctx.fillStyle = rowBg;
+          ctx.fillRect(secX + colZoneW, ty, colDescW, sk.rowH);
+          ctx.strokeRect(secX + colZoneW, ty, colDescW, sk.rowH);
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "600 18px 'Segoe UI', Tahoma, sans-serif";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "top";
+          const textStartY = ty + (sk.rowH - sk.descLines.length * lineHeight) / 2;
+          sk.descLines.forEach((line, lIdx) => {
+            ctx.fillText(line, secX + colZoneW + 12, textStartY + lIdx * lineHeight);
+          });
+
+          // คอลัมน์ %
+          ctx.fillStyle = rowBg;
+          ctx.fillRect(secX + colZoneW + colDescW, ty, colPctW, sk.rowH);
+          ctx.strokeRect(secX + colZoneW + colDescW, ty, colPctW, sk.rowH);
+          drawPillBadge(
+            ctx,
+            sk.pctRaw,
+            secX + colZoneW + colDescW + colPctW / 2,
+            ty + sk.rowH / 2,
+            sk.isNoPct ? "rgba(40,66,86,0.75)" : "#287485",
+            "rgba(255,255,255,0.3)",
+            sk.isNoPct ? "#cbd5e1" : "#ffffff",
+            15
+          );
+
+          // คอลัมน์เติบโต
+          ctx.fillStyle = rowBg;
+          ctx.fillRect(secX + colZoneW + colDescW + colPctW, ty, colGrowthW, sk.rowH);
+          ctx.strokeRect(secX + colZoneW + colDescW + colPctW, ty, colGrowthW, sk.rowH);
+          drawPillBadge(
+            ctx,
+            sk.growthText,
+            secX + colZoneW + colDescW + colPctW + colGrowthW / 2,
+            ty + sk.rowH / 2,
+            sk.isGrowthEmpty ? "rgba(40,66,86,0.75)" : "rgba(254,240,138,0.22)",
+            sk.isGrowthEmpty ? "rgba(255,255,255,0.18)" : "rgba(254,240,138,0.55)",
+            sk.isGrowthEmpty ? "#cbd5e1" : "#fef08a",
+            15
+          );
+
+          ty += sk.rowH;
+        });
+      });
+    }
+
+    try {
+      latestExportDataUrl = canvas.toDataURL("image/png");
+      const safeName = (charObj ? charObj.name : "set-build")
+        .replace(/[^\u0E00-\u0E7Fa-zA-Z0-9_-]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "set-build";
+      latestExportFileName = `getrich-${safeName}.png`;
+
+      body.innerHTML = `<img class="export-preview-img" src="${latestExportDataUrl}" alt="ตัวอย่างรูปเซต" />`;
+      dlBtn.disabled = false;
+      note.textContent = `ขนาดภาพ: ${canvasW} × ${canvasH} px (ความยาวอิสระตามเซต • เลื่อนดูได้ในกรอบนี้)`;
+    } catch (err) {
+      latestExportDataUrl = "";
+      dlBtn.disabled = true;
+      body.innerHTML = `<div class="empty-state">ไม่สามารถส่งออกไฟล์ PNG ได้ (อาจติดข้อจำกัด CORS ของรูปภาพบางไฟล์)</div>`;
+      note.textContent = "คำแนะนำ: ตรวจสอบสิทธิ์/CORS ของรูปจาก Drive หรือลองใหม่อีกครั้ง";
+    }
   }
 
   function fetchJsonp(url, timeoutMs = 15000) {
@@ -3785,6 +4458,7 @@
   document.addEventListener("click", (e) => {
     const clickedPicker = e.target.closest(".picker-wrapper");
     const clickedSearch = e.target.closest(".search-wrapper");
+    const modal = document.getElementById("setExportModal");
 
     if (!clickedPicker) {
       document.querySelectorAll(".picker-popup").forEach(p => p.classList.remove("show"));
@@ -3793,11 +4467,15 @@
     if (!clickedSearch) {
       document.querySelectorAll(".suggestions-box").forEach(s => s.classList.remove("show"));
     }
+    if (modal && !modal.classList.contains("is-hidden") && e.target === modal) {
+      closeSetExportModal();
+    }
   });
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       closeAllPopups();
+      closeSetExportModal();
     }
   });
 
