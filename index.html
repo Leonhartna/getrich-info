@@ -1684,6 +1684,39 @@
         font-size: 0.78rem;
       }
     }
+
+    /* ลดความกว้างคอลัมน์ % และ เติบโต ในหน้าจัดเซ็ตโหมดแนวตั้ง / หน้าจอแคบ */
+    @media (max-width: 700px), (orientation: portrait) and (max-width: 900px) {
+      .combined-skill-table {
+        table-layout: fixed;
+      }
+
+      .combined-skill-table .col-zone-cell {
+        width: 84px !important;
+        padding: 6px 4px !important;
+      }
+
+      .combined-skill-table .col-percent-cell {
+        width: 54px !important;
+        padding: 6px 2px !important;
+      }
+
+      .combined-skill-table .col-growth-cell {
+        width: 52px !important;
+        padding: 6px 2px !important;
+      }
+
+      .combined-skill-table .skill-desc-cell {
+        padding: 7px 6px !important;
+        font-size: 0.8rem !important;
+      }
+
+      .combined-skill-table .percent-badge,
+      .combined-skill-table .growth-badge {
+        padding: 2px 5px !important;
+        font-size: 0.7rem !important;
+      }
+    }
   </style>
 </head>
 <body>
